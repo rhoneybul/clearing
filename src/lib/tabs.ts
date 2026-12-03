@@ -20,7 +20,7 @@ export interface Tab {
 export const TAB_ROUTES: Record<Kind, Tab[]> = {
   coaching: [
     { href: '/home', label: 'Home', icon: 'home', also: ['/drawdown', '/tax', '/account', '/credits'] },
-    { href: '/wealth', label: 'Wealth', icon: 'pie-chart', also: ['/pot'] },
+    { href: '/wealth', label: 'Wealth', icon: 'pie-chart', also: ['/pot', '/import'] },
     { href: '/plan', label: 'Plan', icon: 'trending-up' },
     { href: '/coach', label: 'Coach', icon: 'message-circle', also: ['/path', '/library', '/write'] },
   ],

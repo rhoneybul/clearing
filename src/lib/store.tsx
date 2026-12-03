@@ -80,6 +80,10 @@ interface Store {
   saveScore(game: string, points: number, seconds: number): Promise<void>;
   /** The points joined by the roads (api/route.ts), for the route being planned. */
   snapRoute(points: LngLat[], profile: Profile): Promise<Snapped>;
+  connectBank(returnTo: string): Promise<string>;
+  /** Every linked bank's balances again, then the data reloaded; says what changed. */
+  syncBanks(): Promise<string>;
+  removeBank(id: string): Promise<void>;
   /** A route planned on the map, new or changed (docs/ROUTES.md). */
   saveRoute(r: Pick<Route, 'name' | 'profile' | 'points' | 'track' | 'straightLegs' | 'distanceM'> & { id?: string }): Promise<void>;
   removeRoute(id: string): Promise<void>;
@@ -348,6 +352,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         await refresh();
       },
       snapRoute: (points, profile) => b().snapRoute(points, profile),
+      connectBank: (returnTo) => b().connectBank(returnTo),
+      async syncBanks() {
+        const { line } = await b().syncBanks();
+        await refresh();
+        return line;
+      },
+      async removeBank(id) {
+        await b().removeBank(id);
+        await refresh();
+      },
       async saveRoute(r) {
         if (!me) return;
         const now = new Date().toISOString();

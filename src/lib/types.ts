@@ -176,6 +176,23 @@ export interface Plan {
   updatedAt: string;
 }
 
+/**
+ * A bank linked through Open Banking (api/connect.ts): which bank, whether it
+ * still syncs, how many accounts it brought and when. Its tokens stay on the server.
+ */
+export interface Connection {
+  id: string;
+  memberId: string;
+  provider: string;
+  bank?: string | null;
+  status: 'pending' | 'active' | 'expired' | 'error';
+  accounts: number;
+  consentExpiresAt?: string | null;
+  lastSyncedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** Everything the signed-in person can see. A new collection needs its place here and in EMPTY_DB. */
 export interface DB {
   users: User[];
@@ -188,8 +205,9 @@ export interface DB {
   devices: Device[];
   routes: Route[];
   plans: Plan[];
+  connections: Connection[];
 }
 
-export const EMPTY_DB: DB = { users: [], entries: [], scores: [], checkins: [], progress: [], ai: [], saved: [], devices: [], routes: [], plans: [] };
+export const EMPTY_DB: DB = { users: [], entries: [], scores: [], checkins: [], progress: [], ai: [], saved: [], devices: [], routes: [], plans: [], connections: [] };
 
 export const newId = (prefix: string) => `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;

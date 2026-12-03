@@ -118,6 +118,9 @@ export function activity(db: DB): ActivityItem[] {
       text: planLine(p.data),
       href: `/admin/people/${p.memberId}`,
     });
+  for (const c of db.connections ?? [])
+    if (c.status !== 'pending')
+      out.push({ id: `bank-${c.id}`, at: c.createdAt, memberId: c.memberId, kind: 'plan', title: `Connected ${c.bank || 'a bank'} through Open Banking`, text: `${c.accounts} account${c.accounts === 1 ? '' : 's'}${c.status === 'active' ? '' : c.status === 'expired' ? ', needs reconnecting' : ', last sync failed'}`, href: `/admin/people/${c.memberId}` });
   for (const s of db.saved) out.push({ id: `saved-${s.id}`, at: s.updatedAt, memberId: s.memberId, kind: 'saved', title: savedTitle(s), href: `/admin/people/${s.memberId}` });
   return out.sort((a, b) => b.at.localeCompare(a.at));
 }
@@ -238,6 +241,18 @@ export const ADMIN_SEES: { [C in Collection]: Record<FieldOf<C>, string> } = {
     createdAt: 'Activity (Started their plan)',
     updatedAt: 'Activity (sort order); member page → Plan',
   },
+  connections: {
+    id: 'Key',
+    memberId: 'Activity (Connected a bank); member page → Plan → Connected banks',
+    provider: 'Member page → Plan → Connected banks (Open Banking)',
+    bank: 'Activity; member page → Plan → Connected banks',
+    status: 'Member page → Plan → Connected banks (syncing, needs reconnecting, or failed)',
+    accounts: 'Activity; member page → Plan → Connected banks',
+    consentExpiresAt: 'Member page → Plan → Connected banks (when the bank asks again)',
+    lastSyncedAt: 'Member page → Plan → Connected banks',
+    createdAt: 'Activity (Connected a bank)',
+    updatedAt: 'Activity (sort order)',
+  },
   devices: {
     id: 'Key',
     memberId: 'Member page → Devices',
@@ -282,6 +297,8 @@ export function onboardingAnswers(r: OnboardingRecord): { question: string; answ
     if (a === undefined) return [];
     let answer: string;
     if (Array.isArray(a)) answer = a.length ? a.map((id) => labelOf(step, id)).join(', ') : 'None';
+    else if (step.kind === 'amounts' && typeof a === 'object')
+      answer = (step.amounts ?? []).filter((x) => Number((a as Record<string, number>)[x.id]) > 0).map((x) => `${x.label} ${money(Number((a as Record<string, number>)[x.id]))}`).join(', ') || 'None';
     else if (typeof a === 'object') answer = Object.entries(a).map(([k, v]) => `${v} ${k === 'days' ? 'days a week' : k === 'minutes' ? 'minutes a session' : k}`).join(', ');
     else if (step.kind === 'measure') answer = `${a} ${step.measure?.unit ?? ''}`.trim();
     else if (step.kind === 'notify') answer = 'Allowed';
