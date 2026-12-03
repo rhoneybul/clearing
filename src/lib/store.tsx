@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 
 import { forgetIdentity, identify, initAnalytics, track } from './analytics';
 import { APP } from './brand';
+import type { Line } from './finance/accounts';
 import type { PickedMedia } from './media';
 import { mergedRecord, type OnboardingRecord } from './onboarding';
 import { localPhoto } from './photo';
@@ -84,6 +85,8 @@ interface Store {
   /** Every linked bank's balances again, then the data reloaded; says what changed. */
   syncBanks(): Promise<string>;
   removeBank(id: string): Promise<void>;
+  finishBank(state: string): Promise<string>;
+  readStatements(input: { files: { mediaType: string; data: string }[]; text: string }): Promise<Line[]>;
   /** A route planned on the map, new or changed (docs/ROUTES.md). */
   saveRoute(r: Pick<Route, 'name' | 'profile' | 'points' | 'track' | 'straightLegs' | 'distanceM'> & { id?: string }): Promise<void>;
   removeRoute(id: string): Promise<void>;
@@ -362,6 +365,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         await b().removeBank(id);
         await refresh();
       },
+      async finishBank(state) {
+        const { line } = await b().finishBank(state);
+        await refresh();
+        return line;
+      },
+      readStatements: async (input) => (await b().readStatements(input)).lines,
       async saveRoute(r) {
         if (!me) return;
         const now = new Date().toISOString();

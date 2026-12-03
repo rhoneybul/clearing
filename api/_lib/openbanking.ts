@@ -98,8 +98,8 @@ export async function holdingsAt(accessToken: string, fetcher: typeof fetch = fe
       const provider = a.provider?.display_name ?? '';
       bank ||= provider;
       const label = (a.display_name || (isCard ? 'Credit card' : a.account_type === 'SAVINGS' ? 'Savings' : 'Current account')).slice(0, 80);
-      // A card's current balance is what's owed (positive); an overdrawn account is a debt too.
-      const owed = isCard || current < 0;
+      // A card's current balance is what's owed (below nothing: in credit); an overdrawn account is owed too.
+      const owed = isCard ? current > 0 : current < 0;
       holdings.push({
         ref: `tl:${a.account_id}`,
         label: provider && !label.includes(provider) ? `${provider} ${label}` : label,

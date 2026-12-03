@@ -2,7 +2,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { amountFrom, holdingsFromAnswer, importLine, kindFrom, parseHoldings, withHoldings } from '../src/lib/finance/accounts';
+import fs from 'node:fs';
+
+import { amountFrom, holdingsFromAnswer, holdingsFromLines, importLine, keepingLive, kindFrom, parseHoldings, unlinked, withHoldings } from '../src/lib/finance/accounts';
+import { BANKS, bankOf } from '../src/lib/finance/banks';
+import { linesFromReply, readStatements } from '../api/_lib/statements';
 import { emptyPlan } from '../src/lib/finance/plan';
 import { planFromAnswers } from '../src/lib/finance/start';
 import { netWorth } from '../src/lib/finance/wealth';
@@ -162,4 +166,62 @@ test('after a bank, the member goes back only to the site or the app', () => {
   assert.equal(safeReturn(site, 'clearing://wealth'), 'clearing://wealth');
   assert.equal(safeReturn(site, 'https://evil.example/x'), `${site}/wealth`);
   assert.equal(safeReturn(site, '//evil.example'), `${site}/wealth`);
+});
+
+test('an account below nothing is owed, wherever it’s from', () => {
+  const p = parseHoldings('Name,Type,Balance\nCurrent account,Cash,-52.44');
+  assert.equal(p.holdings[0].kind, 'debt');
+  const read = holdingsFromLines([{ name: 'Overdrawn', type: 'Current account', amount: -10 }]);
+  assert.equal(read.holdings[0].kind, 'debt');
+});
+
+test('CSV: European money in a semicolon file, a line break inside quotes, headers with units', () => {
+  assert.deepEqual(parseHoldings('Name;Type;Balance\nISA;ISA;1.234,56').holdings.map((h) => h.balance), [1234.56]);
+  assert.deepEqual(parseHoldings('Name,Balance (£)\n"Joint\naccount",100').holdings.map((h) => [h.label, h.balance]), [['Joint account', 100]]);
+  assert.equal(parseHoldings('Account name,Value GBP\nISA,5').holdings[0].kind, 'isa');
+});
+
+test('an account that goes overdrawn moves from pot to debt, never counted twice', () => {
+  const plan = emptyPlan(TODAY, ['Rob'], [40]);
+  const inCredit = withHoldings(plan, [{ ref: 'tl:a1', label: 'Current', provider: 'Lloyds', kind: 'cash', balance: 500 }], 'live', TODAY);
+  const overdrawn = withHoldings(inCredit, [{ ref: 'tl:a1', label: 'Current', provider: 'Lloyds', kind: 'debt', balance: 80 }], 'live', TODAY);
+  assert.equal(overdrawn.pots.length, 0);
+  assert.equal(netWorth(overdrawn), -80);
+  assert.equal(withHoldings(overdrawn, [{ ref: 'tl:a1', label: 'Current', provider: 'Lloyds', kind: 'cash', balance: 20 }], 'live', TODAY).debts?.length, 0);
+});
+
+test('a save from a copy older than a bank sync keeps the sync’s balances; unlinking hands them back', () => {
+  const plan = emptyPlan(TODAY, ['Rob'], [40]);
+  const loaded = withHoldings(plan, [{ ref: 'tl:a1', label: 'Current', provider: 'Lloyds', kind: 'cash', balance: 500 }], 'live', TODAY);
+  const synced = withHoldings(loaded, [{ ref: 'tl:a1', label: 'Current', provider: 'Lloyds', kind: 'cash', balance: 900 }, { ref: 'tl:a2', label: 'Saver', provider: 'Lloyds', kind: 'cash', balance: 50 }], 'live', new Date('2026-12-04T09:00:00Z'));
+  const edited = { ...loaded, pots: loaded.pots.map((x) => ({ ...x, label: 'Bills' })) };
+  const saved = keepingLive(synced, edited);
+  assert.deepEqual(saved.pots.map((x) => [x.label, x.balance]), [['Bills', 900], ['Saver', 50]]);
+  const handed = unlinked(saved, ['tl:a1', 'tl:a2']);
+  assert.ok(handed.pots.every((x) => x.source === 'manual'));
+  assert.equal(keepingLive(handed, { ...handed, pots: [] }).pots.length, 0, 'once unlinked, the member can remove them');
+});
+
+test('which bank an account is with, from its provider or name', () => {
+  assert.equal(bankOf('Lloyds'), 'lloyds');
+  assert.equal(bankOf('', 'Bank of Scotland Classic'), 'bos');
+  assert.equal(bankOf('Royal Bank of Scotland'), 'rbs');
+  assert.equal(bankOf('otherwise'), null);
+  assert.equal(bankOf('', 'Kroo Current Account'), null);
+  for (const b of BANKS) assert.ok(fs.existsSync(`assets/banks/${b.id}.png`), `${b.id} has its mark`);
+});
+
+test('a statement read by AI: the JSON in its reply, loosely', () => {
+  const lines = linesFromReply('Here you go:\n{"accounts":[{"name":"S&S ISA","type":"Stocks and Shares ISA","provider":"Vanguard","balance":45019},{"name":"Card","type":"Credit card","balance":-52.44},{"name":"bad"}]}');
+  assert.equal(lines.length, 2);
+  assert.deepEqual(holdingsFromLines(lines).holdings.map((h) => h.kind), ['isa', 'debt']);
+  assert.deepEqual(linesFromReply('no json here'), []);
+});
+
+test('reading sends the files and the instructions to Claude, and reads its answer', async () => {
+  let sent: any;
+  const fake = { beta: { messages: { create: async (req: any) => ((sent = req), { stop_reason: 'end_turn', content: [{ type: 'text', text: '{"accounts":[{"name":"Nest","type":"Workplace pension","balance":12000}]}' }] }) } } } as any;
+  const lines = await readStatements([{ mediaType: 'application/pdf', data: 'JVBERi0=' }], '', fake);
+  assert.equal(sent.messages[0].content[0].type, 'document');
+  assert.equal(lines[0].name, 'Nest');
 });

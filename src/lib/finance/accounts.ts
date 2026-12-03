@@ -108,12 +108,14 @@ export function kindFrom(...words: (string | undefined)[]): HoldingKind | null {
   return null;
 }
 
-/** An amount as written in a statement or a spreadsheet: "£45,019.00", "-52.44", "(1,200)", "1.2k". Null when it isn't one. */
-export function amountFrom(s: string): number | null {
-  let t = s
-    .trim()
-    .replace(/[£$€\s,]/g, '')
-    .replace(/^gbp/i, '');
+/**
+ * An amount as written in a statement or a spreadsheet: "£45,019.00", "-52.44",
+ * "(1,200)", "1.2k"; with `decimalComma` (a file separated by semicolons) the
+ * European way, "1.234,56". Null when it isn't one.
+ */
+export function amountFrom(s: string, decimalComma = false): number | null {
+  let t = s.trim().replace(/[£$€\s]/g, '').replace(/^gbp/i, '');
+  t = decimalComma ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
   if (!t) return null;
   let sign = 1;
   if (/^\(.*\)$/.test(t)) {
@@ -127,34 +129,44 @@ export function amountFrom(s: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-/** One line of a CSV (quotes and doubled quotes), or of a sheet pasted with tabs. */
-function cells(line: string, sep: string): string[] {
-  const out: string[] = [];
+/** A CSV's rows (quotes, doubled quotes, and line breaks inside quotes), or a sheet pasted with tabs. Empty rows dropped. */
+export function rowsOf(text: string, sep: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
   let cur = '';
   let quoted = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
+  const endCell = () => {
+    row.push(cur.trim());
+    cur = '';
+  };
+  const endRow = () => {
+    endCell();
+    if (row.some((c) => c)) rows.push(row);
+    row = [];
+  };
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
     if (quoted) {
-      if (ch === '"' && line[i + 1] === '"') {
+      if (ch === '"' && text[i + 1] === '"') {
         cur += '"';
         i++;
       } else if (ch === '"') quoted = false;
-      else cur += ch;
+      else cur += ch === '\n' || ch === '\r' ? ' ' : ch;
     } else if (ch === '"') quoted = true;
-    else if (ch === sep) {
-      out.push(cur.trim());
-      cur = '';
-    } else cur += ch;
+    else if (ch === sep) endCell();
+    else if (ch === '\n') endRow();
+    else if (ch !== '\r') cur += ch;
   }
-  out.push(cur.trim());
-  return out;
+  endRow();
+  return rows;
 }
 
+/** A header names its column by its first words: "Balance (£)", "Value GBP" and "Account name" all count. */
 const HEADS = {
-  name: /^(name|account|account name|asset|description|holding|pot)$/,
-  type: /^(type|kind|category|asset type|account type|class|wrapper)$/,
-  balance: /^(balance|value|amount|current value|market value|valuation|worth|total)$/,
-  provider: /^(provider|institution|platform|bank|with|company)$/,
+  name: /^(name|account|asset|description|holding|pot)\b/,
+  type: /^(type|kind|category|asset type|account type|class|wrapper)\b/,
+  balance: /^(balance|value|amount|current value|current balance|market value|valuation|worth|total)\b/,
+  provider: /^(provider|institution|platform|bank|with|company)\b/,
 };
 const slug = (s: string) =>
   s
@@ -178,11 +190,13 @@ export interface Parsed {
  * Accounts at nothing are left out.
  */
 export function parseHoldings(text: string): Parsed {
-  const lines = text.split(/\r?\n/).filter((l) => l.trim());
-  const out: Parsed = { holdings: [], guessed: [], skipped: 0 };
-  if (!lines.length) return out;
-  const sep = lines[0].includes('\t') ? '\t' : lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
-  const head = cells(lines[0], sep).map((h) => h.toLowerCase());
+  const first = text.split(/\r?\n/).find((l) => l.trim()) ?? '';
+  if (!first) return { holdings: [], guessed: [], skipped: 0 };
+  const sep = first.includes('\t') ? '\t' : first.includes(';') ? ';' : ',';
+  // A file separated by semicolons writes its money the European way: 1.234,56.
+  const money = (x: string) => amountFrom(x, sep === ';');
+  const lines = rowsOf(text, sep);
+  const head = lines[0].map((h) => h.toLowerCase());
   const col = (re: RegExp) => head.findIndex((h) => re.test(h));
   const at = {
     name: col(HEADS.name),
@@ -191,9 +205,8 @@ export function parseHoldings(text: string): Parsed {
     provider: col(HEADS.provider),
   };
   const hasHead = at.balance >= 0 && (at.name >= 0 || at.type >= 0);
-  const seen = new Map<string, number>();
-  for (const line of hasHead ? lines.slice(1) : lines) {
-    const c = cells(line, sep);
+  const found: Line[] = [];
+  for (const c of hasHead ? lines.slice(1) : lines) {
     let name: string;
     let type = '';
     let provider = '';
@@ -202,15 +215,36 @@ export function parseHoldings(text: string): Parsed {
       name = (at.name >= 0 ? c[at.name] : '') || (at.type >= 0 ? c[at.type] : '') || '';
       type = at.type >= 0 ? (c[at.type] ?? '') : '';
       provider = at.provider >= 0 ? (c[at.provider] ?? '') : '';
-      amount = amountFrom(c[at.balance] ?? '');
+      amount = money(c[at.balance] ?? '');
     } else {
-      const last = [...c].reverse().findIndex((x) => amountFrom(x) !== null);
-      amount = last >= 0 ? amountFrom(c[c.length - 1 - last]) : null;
-      const words = c.filter((x, i) => x && i !== c.length - 1 - last && amountFrom(x) === null);
+      const last = [...c].reverse().findIndex((x) => money(x) !== null);
+      amount = last >= 0 ? money(c[c.length - 1 - last]) : null;
+      const words = c.filter((x, i) => x && i !== c.length - 1 - last && money(x) === null);
       name = words[0] ?? '';
       type = words.slice(1).join(' ');
     }
-    name = name.slice(0, 80);
+    found.push({ name, type, provider, amount });
+  }
+  return holdingsFromLines(found);
+}
+
+/** An account as a file, a statement or a screenshot gives it: its name, its type in that app's words, who it's with, and its balance (below nothing when owed). */
+export interface Line {
+  name: string;
+  type?: string;
+  provider?: string;
+  amount: number | null;
+}
+
+/** Lines into holdings: each kind told from its words, accounts at nothing left out, one below nothing taken as owed. */
+export function holdingsFromLines(lines: Line[]): Parsed {
+  const out: Parsed = { holdings: [], guessed: [], skipped: 0 };
+  const seen = new Map<string, number>();
+  for (const l of lines) {
+    const name = (l.name ?? '').trim().slice(0, 80);
+    const type = l.type ?? '';
+    const provider = (l.provider ?? '').trim();
+    const amount = typeof l.amount === 'number' && Number.isFinite(l.amount) ? l.amount : null;
     if (!name || amount === null || amount === 0) {
       out.skipped++;
       continue;
@@ -220,16 +254,12 @@ export function parseHoldings(text: string): Parsed {
       kind = amount < 0 ? 'debt' : 'cash';
       out.guessed.push(name);
     }
+    // An account below nothing (an overdraft, a pot written as owed) is a debt, not an asset.
+    if (amount < 0 && isPotKind(kind)) kind = 'debt';
     const key = `file:${slug(`${provider} ${name}`)}`;
     const n = (seen.get(key) ?? 0) + 1;
     seen.set(key, n);
-    out.holdings.push({
-      ref: n > 1 ? `${key}-${n}` : key,
-      label: name,
-      provider: provider.slice(0, 60),
-      kind,
-      balance: Math.round(Math.abs(amount) * 100) / 100,
-    });
+    out.holdings.push({ ref: n > 1 ? `${key}-${n}` : key, label: name, provider: provider.slice(0, 60), kind, balance: Math.round(Math.abs(amount) * 100) / 100 });
   }
   return out;
 }
@@ -248,8 +278,11 @@ export function withHoldings(p: PlanDoc, holdings: Holding[], source: 'manual' |
   const iso = today.toISOString();
   const month = iso.slice(0, 7);
   const personId = p.people.find((x) => !x.child)?.id ?? 'p1';
-  const pots = [...p.pots];
-  const debts = [...debtsOf(p)];
+  // An account that crossed nothing (overdrawn, or a card back in credit) moves between pots and debts: never counted in both.
+  const asDebt = new Set(holdings.filter((h) => h.kind === 'debt').map((h) => h.ref));
+  const asPot = new Set(holdings.filter((h) => isPotKind(h.kind)).map((h) => h.ref));
+  const pots = p.pots.filter((x) => !(x.ref && asDebt.has(x.ref)));
+  const debts = debtsOf(p).filter((x) => !(x.ref && asPot.has(x.ref)));
   const home = { ...p.home };
   const homes = holdings.filter((h) => h.kind === 'home');
   const mortgages = holdings.filter((h) => h.kind === 'mortgage');
@@ -290,7 +323,38 @@ export function withHoldings(p: PlanDoc, holdings: Holding[], source: 'manual' |
       else debts.push(debt);
     }
   }
-  return { ...p, pots, debts, home };
+  const kept = new Set(pots.map((x) => x.id));
+  return { ...p, pots, debts, home, assumptions: { ...p.assumptions, drawOrder: p.assumptions.drawOrder.filter((id) => kept.has(id)) } };
+}
+
+/**
+ * A member's save of their plan, with what the bank sync wrote kept: a pot or
+ * debt from a linked bank keeps the stored balance where that's newer than the
+ * saved copy's, and comes back if the saved copy lacks it (a tab or an app
+ * open since before the sync). To take a bank's accounts away, unlink it:
+ * they become balances the member types, and saves own them again.
+ */
+export function keepingLive(stored: PlanDoc, saved: PlanDoc): PlanDoc {
+  const merge = <T extends { ref?: string; source: string; updatedAt: string; label: string }>(was: T[], now: T[]): T[] => {
+    const live = was.filter((w) => w.source === 'live' && w.ref);
+    const out = now.map((x) => {
+      const w = live.find((l) => l.ref === x.ref);
+      return w && w.updatedAt > x.updatedAt ? { ...x, ...w, label: x.label } : x;
+    });
+    for (const w of live) if (!now.some((x) => x.ref === w.ref)) out.push(w);
+    return out;
+  };
+  return { ...saved, pots: merge(stored.pots, saved.pots), debts: merge(debtsOf(stored), debtsOf(saved)) };
+}
+
+/** A plan with these accounts' pots and debts handed to the member: no longer synced, theirs to update. */
+export function unlinked(p: PlanDoc, refs: string[]): PlanDoc {
+  const gone = new Set(refs);
+  return {
+    ...p,
+    pots: p.pots.map((x) => (x.ref && gone.has(x.ref) ? { ...x, source: 'manual' as const } : x)),
+    debts: debtsOf(p).map((x) => (x.ref && gone.has(x.ref) ? { ...x, source: 'manual' as const } : x)),
+  };
 }
 
 /** What an import or a sync did, in words: "Added 3 accounts and updated 2". */
@@ -300,11 +364,7 @@ export function importLine(before: PlanDoc, holdings: Holding[]): string {
   const updated = listed.filter((h) => known.has(h.ref)).length;
   const added = listed.length - updated;
   const n = (k: number) => `${k} account${k === 1 ? '' : 's'}`;
-  const parts = [
-    added ? `added ${n(added)}` : '',
-    updated ? `updated ${updated === listed.length && !added ? n(updated) : updated}` : '',
-    holdings.some((h) => h.kind === 'home' || h.kind === 'mortgage') ? 'set your home' : '',
-  ].filter(Boolean);
+  const parts = [added ? `added ${n(added)}` : '', updated ? `updated ${updated === listed.length && !added ? n(updated) : updated}` : '', holdings.some((h) => h.kind === 'home' || h.kind === 'mortgage') ? 'set your home' : ''].filter(Boolean);
   if (!parts.length) return 'Nothing to add.';
   const s = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0];
   return `${s[0].toUpperCase()}${s.slice(1)}.`;
