@@ -13,7 +13,8 @@
       "usesAppleSignIn": true,
       "config": {
         "usesNonExemptEncryption": false
-      }
+      },
+      "appleTeamId": "22Y4P5434A"
     },
     "android": {
       "package": "io.fohm.clearing",
@@ -72,7 +73,11 @@
       ]
     ],
     "extra": {
-      "apiUrl": "https://clearing.fohm.io"
-    }
+      "apiUrl": "https://clearing.fohm.io",
+      "eas": {
+        "projectId": "e526c13c-22d6-4147-bcc8-a5bc73b36dc7"
+      }
+    },
+    "owner": "fohm"
   }
 }
