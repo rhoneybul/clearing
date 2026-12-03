@@ -106,7 +106,7 @@ export const APP = {
    * Empty until they exist: the apps then offer no Google button (the web's
    * redirect needs only Supabase's Google provider).
    */
-  google: { webClientId: '', iosClientId: '' },
+  google: { webClientId: '390357511145-n7vp6agtb7a37iomcvcdnq8tkrdba23j.apps.googleusercontent.com', iosClientId: '390357511145-ju7pgqu7t2b66nb5no9btjdbf1essvlu.apps.googleusercontent.com' },
 };
 
 export const isGame = () => APP.kind === 'game';
