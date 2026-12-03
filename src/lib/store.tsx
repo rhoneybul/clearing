@@ -366,9 +366,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         await refresh();
       },
       async finishBank(state) {
-        const { line } = await b().finishBank(state);
+        const { line, connected } = await b().finishBank(state);
         await refresh();
-        return line;
+        return connected === false ? line : `Your bank is connected. ${line}`;
       },
       readStatements: async (input) => (await b().readStatements(input)).lines,
       async saveRoute(r) {

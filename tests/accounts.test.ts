@@ -12,6 +12,7 @@ import { planFromAnswers } from '../src/lib/finance/start';
 import { netWorth } from '../src/lib/finance/wealth';
 import { holdingsAt } from '../api/_lib/openbanking';
 import { safeReturn } from '../api/connect';
+import { holdingOf, linkedIn, needsConsent, plaidHoldings, PlaidError } from '../api/_lib/plaid';
 
 const TODAY = new Date('2026-12-03T09:00:00Z');
 
@@ -224,4 +225,36 @@ test('reading sends the files and the instructions to Claude, and reads its answ
   const lines = await readStatements([{ mediaType: 'application/pdf', data: 'JVBERi0=' }], '', fake);
   assert.equal(sent.messages[0].content[0].type, 'document');
   assert.equal(lines[0].name, 'Nest');
+});
+
+test('Plaid’s accounts as holdings: cards, loans and overdrafts owed, investments by kind, other currencies left out', async () => {
+  const accounts = [
+    { account_id: 'a', name: 'Club Lloyds', type: 'depository', subtype: 'checking', balances: { current: 1347.06, iso_currency_code: 'GBP' } },
+    { account_id: 'b', name: 'Platinum', type: 'credit', subtype: 'credit card', balances: { current: 52.44, iso_currency_code: 'GBP' } },
+    { account_id: 'c', name: 'Home loan', type: 'loan', subtype: 'mortgage', balances: { current: 250000, iso_currency_code: 'GBP' } },
+    { account_id: 'd', name: 'Stocks and Shares ISA', type: 'investment', subtype: 'isa', balances: { current: 45019, iso_currency_code: 'GBP' } },
+    { account_id: 'e', name: 'Euro account', type: 'depository', balances: { current: 900, iso_currency_code: 'EUR' } },
+    { account_id: 'f', name: 'Overdrawn', type: 'depository', balances: { current: -20, iso_currency_code: 'GBP' } },
+  ];
+  const fake = (async () => new Response(JSON.stringify({ accounts }), { status: 200 })) as unknown as typeof fetch;
+  const hs = await plaidHoldings('token', 'Lloyds', fake);
+  assert.deepEqual(
+    hs.map((h) => [h.ref, h.label, h.kind, h.balance]),
+    [
+      ['pl:a', 'Club Lloyds', 'cash', 1347.06],
+      ['pl:b', 'Lloyds Platinum', 'debt', 52.44],
+      ['pl:c', 'Lloyds Home loan', 'mortgage', 250000],
+      ['pl:d', 'Lloyds Stocks and Shares ISA', 'isa', 45019],
+      ['pl:f', 'Lloyds Overdrawn', 'debt', 20],
+    ],
+  );
+  assert.equal(holdingOf({ account_id: 'x', type: 'other', balances: { current: 5 } }, ''), null);
+});
+
+test('a Plaid Link session: the bank linked, or nothing when the member left', async () => {
+  const answer = (body: unknown) => (async () => new Response(JSON.stringify(body), { status: 200 })) as unknown as typeof fetch;
+  assert.deepEqual(await linkedIn('link', answer({ link_sessions: [{ results: { item_add_results: [{ public_token: 'pub', institution: { name: 'Monzo' } }] } }] })), { publicToken: 'pub', bank: 'Monzo' });
+  assert.equal(await linkedIn('link', answer({ link_sessions: [{ results: { item_add_results: [] } }] })), null);
+  const failing = (async () => new Response(JSON.stringify({ error_code: 'ITEM_LOGIN_REQUIRED' }), { status: 400 })) as unknown as typeof fetch;
+  await assert.rejects(plaidHoldings('t', '', failing), (e) => needsConsent(e) && e instanceof PlaidError);
 });

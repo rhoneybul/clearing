@@ -44,7 +44,7 @@ export default function Wealth() {
     if (params.bank === 'finish' && params.state) {
       setBusy('connect');
       finishBank(params.state)
-        .then((line) => setSaid(`Your bank is connected. ${line}`))
+        .then(setSaid)
         .catch((e) => setError(e?.message ?? 'Your bank didn’t connect. Try again in a minute.'))
         .finally(() => setBusy(null));
     } else void refresh();

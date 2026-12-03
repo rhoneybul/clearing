@@ -6,8 +6,9 @@
  *   POST /api/connect { action: 'sync' }             → { line }   every linked bank read again
  *   POST /api/connect { action: 'remove', id }       → { removed } the link and its tokens gone; its accounts stay, as balances the member types
  *   POST /api/connect { action: 'read', files?, text? } → { lines } accounts read by AI from a statement, a screenshot or copied text, for the member to check
- * Open Banking is off (503) until TRUELAYER_CLIENT_ID and TRUELAYER_CLIENT_SECRET
- * are set, reading until ANTHROPIC_API_KEY is. Tokens never leave the server:
+ * Open Banking goes through Plaid when PLAID_CLIENT_ID and PLAID_SECRET are set,
+ * else TrueLayer when TRUELAYER_CLIENT_ID and TRUELAYER_CLIENT_SECRET are, else
+ * it's off (503); reading is off until ANTHROPIC_API_KEY is set. Tokens never leave the server:
  * /api/data lists a connection's bank and state only. No balance, account name
  * or file goes to analytics, and nothing a member sends to be read is kept.
  */
@@ -21,7 +22,8 @@ import { actorFrom, type Actor } from './_lib/access.js';
 import { capture } from './_lib/analytics.js';
 import { siteUrl } from './_lib/app.js';
 import { HttpError, handle, sql } from './_lib/db.js';
-import { authLink, exchangeCode, holdingsAt, openBankingConfigured, refresh } from './_lib/openbanking.js';
+import { authLink, exchangeCode, holdingsAt, refresh } from './_lib/openbanking.js';
+import { bankProvider, exchange, linkFor, linkedIn, needsConsent, plaidHoldings, removeItem } from './_lib/plaid.js';
 import { MAX_BASE64, READ_TYPES, readStatements, readingConfigured, type ReadFile } from './_lib/statements.js';
 
 const CONSENT_DAYS = 90;
@@ -55,8 +57,9 @@ async function writeIntoPlan(db: postgres.Sql | postgres.TransactionSql, memberI
  */
 async function syncOne(db: postgres.Sql, id: string): Promise<{ line: string; accounts: number } | null> {
   return db.begin(async (tx) => {
-    const [c] = await tx`select * from connections where id = ${id} and status in ('active', 'error') and refresh_token is not null for update skip locked`;
+    const [c] = await tx`select * from connections where id = ${id} and status in ('active', 'error') and (refresh_token is not null or (provider = 'plaid' and access_token is not null)) for update skip locked`;
     if (!c) return null;
+    if (c.provider === 'plaid') return syncPlaid(tx, c);
     if (c.consent_expires_at && new Date(c.consent_expires_at) < new Date()) {
       await tx`update connections set status = 'expired', updated_at = now() where id = ${c.id}`;
       return null;
@@ -79,6 +82,33 @@ async function syncOne(db: postgres.Sql, id: string): Promise<{ line: string; ac
   });
 }
 
+/** A Plaid link read again: its access token lasts, so there's nothing to refresh; a bank that wants consent again marks it expired. */
+async function syncPlaid(tx: postgres.TransactionSql, c: postgres.Row): Promise<{ line: string; accounts: number } | null> {
+  try {
+    const holdings = await plaidHoldings(c.access_token, c.bank ?? '');
+    const line = await writeIntoPlan(tx, c.member_id, holdings);
+    await tx`update connections set status = 'active', accounts = ${holdings.length}, refs = ${holdings.map((h) => h.ref)}, last_synced_at = now(), last_error = null, updated_at = now() where id = ${c.id}`;
+    return { line, accounts: holdings.length };
+  } catch (e) {
+    console.error('connect: plaid sync failed', (e as Error).message);
+    await tx`update connections set status = ${needsConsent(e) ? 'expired' : 'error'}, last_error = ${String((e as Error).message).slice(0, 180)}, updated_at = now() where id = ${c.id}`;
+    return null;
+  }
+}
+
+/** Plaid's half of finishing: the bank linked in the member's Link session, its token kept, its balances into the plan. Null when they left without linking one. */
+async function finishPlaid(db: postgres.Sql, actor: Actor, c: postgres.Row): Promise<{ line: string; accounts: number; cards: number } | null> {
+  const linked = await linkedIn(c.link_token);
+  if (!linked) return null;
+  const accessToken = await exchange(linked.publicToken);
+  // Kept on the row at once, so if reading the balances fails, finish's clean-up removes the link at Plaid too.
+  await db`update connections set access_token = ${accessToken}, bank = ${linked.bank || null}, link_token = null, updated_at = now() where id = ${c.id}`;
+  const holdings = await plaidHoldings(accessToken, linked.bank);
+  const line = await writeIntoPlan(db, actor.id, holdings);
+  await db`update connections set status = 'active', accounts = ${holdings.length}, refs = ${holdings.map((h) => h.ref)}, last_synced_at = now(), last_error = null, updated_at = now() where id = ${c.id}`;
+  return { line, accounts: holdings.length, cards: holdings.filter((h) => h.kind === 'debt').length };
+}
+
 async function finish(db: postgres.Sql, actor: Actor, state: unknown) {
   if (typeof state !== 'string' || !state) throw new HttpError(400, 'Expected { action: finish, state }');
   const [c] = await db`select * from connections where state = ${state} and member_id = ${actor.id} and status = 'pending' and code is not null and created_at > now() - interval '1 hour'`;
@@ -87,17 +117,27 @@ async function finish(db: postgres.Sql, actor: Actor, state: unknown) {
   // The code is spent whatever happens next: clear it first.
   await db`update connections set code = null, state = null, updated_at = now() where id = ${c.id}`;
   try {
+    if (c.provider === 'plaid') {
+      const done = await finishPlaid(db, actor, c);
+      if (!done) {
+        await db`delete from connections where id = ${c.id}`;
+        return Response.json({ connected: false, line: 'Nothing was connected.' });
+      }
+      await capture(actor.id, 'bank_connected', { accounts: done.accounts, cards: done.cards, provider: 'plaid' });
+      return Response.json({ connected: true, line: done.line });
+    }
     const tokens = await exchangeCode(site, c.code);
     const { holdings, bank } = await holdingsAt(tokens.accessToken);
     const line = await writeIntoPlan(db, actor.id, holdings);
     await db`update connections set status = 'active', bank = ${bank || null}, access_token = ${tokens.accessToken}, access_expires_at = ${tokens.expiresAt},
       refresh_token = ${tokens.refreshToken}, consent_expires_at = now() + make_interval(days => ${CONSENT_DAYS}), accounts = ${holdings.length}, refs = ${holdings.map((h) => h.ref)},
       last_synced_at = now(), last_error = null, updated_at = now() where id = ${c.id}`;
-    await capture(actor.id, 'bank_connected', { accounts: holdings.length, cards: holdings.filter((h) => h.kind === 'debt').length });
-    return Response.json({ line });
+    await capture(actor.id, 'bank_connected', { accounts: holdings.length, cards: holdings.filter((h) => h.kind === 'debt').length, provider: 'truelayer' });
+    return Response.json({ connected: true, line });
   } catch (e) {
     console.error('connect: finish failed', (e as Error).message);
-    await db`delete from connections where id = ${c.id}`;
+    if (c.provider === 'plaid') await removeLink(db, c.id);
+    else await db`delete from connections where id = ${c.id}`;
     if (e instanceof HttpError) throw e;
     throw new HttpError(502, 'Your bank didn’t connect. Try again in a minute, or import a file instead.');
   }
@@ -127,14 +167,15 @@ export const POST = handle(async (req) => {
 
   if (body?.action === 'remove') {
     if (typeof body.id !== 'string') throw new HttpError(400, 'Expected { action: remove, id }');
-    const [c] = await db`delete from connections where id = ${body.id} and member_id = ${actor.id} returning refs`;
+    const c = await removeLink(db, body.id, actor.id);
     if (!c) throw new HttpError(404, 'That bank isn’t linked.');
     const [plan] = await db`select id, data from plans where member_id = ${actor.id} and kind = 'base' order by updated_at desc limit 1`;
     if (plan && c.refs?.length) await db`update plans set data = ${db.json(unlinked(plan.data, c.refs) as any)}, updated_at = now() where id = ${plan.id}`;
     return Response.json({ removed: true });
   }
 
-  if (!openBankingConfigured()) throw new HttpError(503, 'Connecting a bank isn’t switched on yet.');
+  const via = bankProvider();
+  if (!via && body?.action !== 'finish' && body?.action !== 'sync') throw new HttpError(503, 'Connecting a bank isn’t switched on yet.');
   const site = siteUrl() || new URL(req.url).origin;
 
   if (body?.action === 'start') {
@@ -143,15 +184,23 @@ export const POST = handle(async (req) => {
     const state = randomBytes(24).toString('hex');
     // A request not finished within the hour is tidied away the next time one starts.
     await db`delete from connections where member_id = ${actor.id} and status = 'pending' and created_at < now() - interval '1 hour'`;
-    await db`insert into connections (id, member_id, state, return_to) values (${newId()}, ${actor.id}, ${state}, ${safeReturn(site, body.returnTo)})`;
-    await capture(actor.id, 'bank_connect_started', {});
+    const id = newId();
+    const returnTo = safeReturn(site, body.returnTo);
+    if (via === 'plaid') {
+      const { url, linkToken } = await linkFor(actor.id, withParams(`${site}/api/connect`, { state, via: 'plaid' }));
+      await db`insert into connections (id, member_id, provider, state, return_to, link_token) values (${id}, ${actor.id}, 'plaid', ${state}, ${returnTo}, ${linkToken})`;
+      await capture(actor.id, 'bank_connect_started', { provider: 'plaid' });
+      return Response.json({ url });
+    }
+    await db`insert into connections (id, member_id, state, return_to) values (${id}, ${actor.id}, ${state}, ${returnTo})`;
+    await capture(actor.id, 'bank_connect_started', { provider: 'truelayer' });
     return Response.json({ url: authLink(site, state) });
   }
 
   if (body?.action === 'finish') return finish(db, actor, body.state);
 
   if (body?.action === 'sync') {
-    const linked = await db`select id from connections where member_id = ${actor.id} and status in ('active', 'error') and refresh_token is not null`;
+    const linked = await db`select id from connections where member_id = ${actor.id} and status in ('active', 'error') and (refresh_token is not null or (provider = 'plaid' and access_token is not null))`;
     let ok = 0;
     let accounts = 0;
     for (const { id } of linked) {
@@ -169,8 +218,16 @@ export const POST = handle(async (req) => {
   throw new HttpError(400, 'Expected { action: start, finish, sync, remove or read }');
 });
 
+/** A link gone: the row deleted (its refs returned, to hand its accounts back), and a Plaid one removed at Plaid too, so it stops reading the bank. */
+async function removeLink(db: postgres.Sql, id: string, memberId?: string): Promise<{ refs: string[] } | null> {
+  const [c] = memberId ? await db`delete from connections where id = ${id} and member_id = ${memberId} returning refs, provider, access_token` : await db`delete from connections where id = ${id} returning refs, provider, access_token`;
+  if (!c) return null;
+  if (c.provider === 'plaid' && c.access_token) await removeItem(c.access_token).catch((e) => console.error('connect: plaid remove failed', (e as Error).message));
+  return { refs: c.refs ?? [] };
+}
+
 /**
- * TrueLayer's answer. The code is held on the request, never used here: the
+ * TrueLayer's answer, or Plaid's Link page done. The code is held on the request, never used here: the
  * member who asked finishes it signed in (action 'finish'), so a consent link
  * sent to someone else can't put their bank in another account.
  */
@@ -180,10 +237,11 @@ export const GET = handle(async (req) => {
   const site = siteUrl() || url.origin;
   if (!state) return Response.redirect(`${site}/wealth`, 302);
   const db = sql();
-  const [c] = await db`select id, return_to from connections where state = ${state} and status = 'pending' and code is null and created_at > now() - interval '1 hour'`;
+  const [c] = await db`select id, return_to, provider from connections where state = ${state} and status = 'pending' and code is null and created_at > now() - interval '1 hour'`;
   if (!c) return Response.redirect(withParams(`${site}/wealth`, { bank: 'expired' }), 302);
   const back = c.return_to || `${site}/wealth`;
-  const code = url.searchParams.get('code');
+  // Plaid's Link page comes back with nothing to hold (the link token is on the row already): the member finishes it, and learns there whether a bank was linked.
+  const code = c.provider === 'plaid' ? 'plaid' : url.searchParams.get('code');
   if (!code || url.searchParams.get('error')) {
     await db`delete from connections where id = ${c.id}`;
     return Response.redirect(withParams(back, { bank: 'cancelled' }), 302);

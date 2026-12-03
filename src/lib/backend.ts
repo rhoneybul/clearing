@@ -47,12 +47,14 @@ export interface Integrations {
   tapp: { authToken: string; tappToken: string } | null;
   /** Maps (Mapbox): the public token the route map draws with (docs/ROUTES.md). */
   maps: { token: string } | null;
-  /** Open Banking (TrueLayer, docs/CONNECTIONS.md): whether members can link their banks and cards. */
+  /** Open Banking (Plaid or TrueLayer, docs/CONNECTIONS.md): whether members can link their banks and cards. */
   banks: boolean;
+  /** Which provider links them, named in the privacy policy; null while off (and from servers before Plaid). */
+  banksVia?: 'plaid' | 'truelayer' | null;
   /** The feature flags the team flips in PostHog, by the name the code uses (FLAGS in api/_lib/flags.ts, docs/FLAGS.md); a flag not here is off (flagOn in src/lib/flags.ts). */
   flags: Record<string, boolean>;
 }
-export const NO_INTEGRATIONS: Integrations = { billing: null, posthog: null, sentry: null, email: false, ai: false, google: false, apple: false, push: false, slack: false, tapp: null, maps: null, banks: false, flags: {} };
+export const NO_INTEGRATIONS: Integrations = { billing: null, posthog: null, sentry: null, email: false, ai: false, google: false, apple: false, push: false, slack: false, tapp: null, maps: null, banks: false, banksVia: null, flags: {} };
 
 /** The private Storage bucket for members' and coaches' videos, photos and voice notes. */
 export const MEDIA_BUCKET = 'member-media';
@@ -85,7 +87,8 @@ export interface Backend {
   syncBanks(): Promise<{ line: string }>;
   removeBank(id: string): Promise<void>;
   /** The bank's answer finished by the member who asked (the state it came back with). */
-  finishBank(state: string): Promise<{ line: string }>;
+  /** `connected: false` when the member left the bank's page without linking one (Plaid); older servers send no `connected`. */
+  finishBank(state: string): Promise<{ line: string; connected?: boolean }>;
   /** Accounts read by AI from statements, screenshots or copied text (files as base64), for the member to check. */
   readStatements(input: { files: { mediaType: string; data: string }[]; text: string }): Promise<{ lines: Line[] }>;
   /** Uploads a video, photo or voice note into the caller's own folder; returns its path. */
@@ -162,7 +165,7 @@ function apiBackend(auth: SupabaseClient, integrations: Integrations, side: Side
     connectBank: async (returnTo) => (await request<{ url: string }>('/api/connect', { method: 'POST', body: JSON.stringify({ action: 'start', returnTo }) })).url,
     syncBanks: () => request<{ line: string }>('/api/connect', { method: 'POST', body: JSON.stringify({ action: 'sync' }) }),
     removeBank: async (id) => void (await request('/api/connect', { method: 'POST', body: JSON.stringify({ action: 'remove', id }) })),
-    finishBank: (state) => request<{ line: string }>('/api/connect', { method: 'POST', body: JSON.stringify({ action: 'finish', state }) }),
+    finishBank: (state) => request<{ line: string; connected?: boolean }>('/api/connect', { method: 'POST', body: JSON.stringify({ action: 'finish', state }) }),
     readStatements: (input) => request<{ lines: Line[] }>('/api/connect', { method: 'POST', body: JSON.stringify({ action: 'read', ...input }) }),
     async uploadMedia(media) {
       const { data } = await auth.auth.getUser();
