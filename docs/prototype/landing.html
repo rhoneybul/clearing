@@ -1,0 +1,1992 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1280">
+<title>Clearing prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,500;6..12,600&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{--bg:#0E0E10;--surface:#1B1B1F;--raised:#24242A;--track:#2E2E35;--line:#2C2C33;--ink:#F2F2F6;--on-ink:#111113;--mid:#CBCBD8;--faint:#BEBECA;--shadow:rgba(0,0,0,.5);--r-card:28px;--r-tile:24px;--r-sm:16px;--r-field:18px;--r-pill:999px;--bg:#0B0F10;--surface:#161C1E;--deep:#0F3A36;--tint:#133230;--raised:#133230;--track:#133230;
+--accent:#1FC7B1;--on-accent:#111113;--accent-soft:#DDF7F3;--dash-accent:#1fc7b1;--on-dash:#111113;--needs-you:#F5C451;
+--g-bg:#111113;--g-side:#0B0B0D;--g-card:#1C1C20;--g-line:#2A2A30;--g-text:#F2F2F6;--g-mid:#A3A3AD;
+--d:'Nunito',system-ui,sans-serif;--t:'Nunito Sans',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font:400 16px/1.45 var(--t);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+body[data-view=laptop]{background:var(--g-bg)}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none;cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+h1,h2,h3,h4,p,ul,ol{margin:0;padding:0}
+li{list-style:none}
+.screen{display:none;position:relative;min-height:100vh}
+.screen.is-on{display:block}
+.screen[data-frame=phone]{padding:44px 0 132px;background:var(--bg)}
+.screen[data-frame=phone].bleed{padding-top:0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 20px}
+.back{display:inline-grid;place-items:center;width:44px;height:44px;margin-left:-12px;border-radius:50%}
+.back::before{content:'';width:10px;height:10px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateX(2px) rotate(45deg)}
+.hero-title{font:600 34px/1.06 var(--d);letter-spacing:-.02em}
+.title{font:600 28px/1.1 var(--d);letter-spacing:-.01em}
+.heading{font:600 20px/1.2 var(--d)}
+.label{font:500 15px/1.3 var(--d)}
+.lead{font-size:18px;line-height:1.45;color:var(--mid)}
+.small{font-size:13px;line-height:1.4;color:var(--faint)}
+.mid{color:var(--mid)}
+.num{font-family:var(--d);font-weight:600;font-variant-numeric:tabular-nums}
+.big-num{font:600 44px/1 var(--d);font-variant-numeric:tabular-nums}
+.pad{padding-left:20px;padding-right:20px}
+.stack{display:grid;gap:12px}
+.stack-sm{display:grid;gap:6px}
+.stack-lg{display:grid;gap:24px}
+.row-x{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.section{margin-top:28px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.scroll-x{display:flex;gap:12px;overflow-x:auto;padding:0 20px;scrollbar-width:none}
+.scroll-x>*{flex:none;width:240px}
+.scroll-x.sm>*{width:150px}
+.scroll-x.lg>*{width:300px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.center{text-align:center;justify-items:center}
+.card{background:var(--surface);border-radius:var(--r-card);padding:16px}
+.list{background:var(--surface);border-radius:var(--r-card);overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:64px}
+.list>.row+.row{border-top:1px solid var(--line)}
+.grow{flex:1;min-width:0}
+.t{font:500 16px/1.3 var(--t)}
+.s{font-size:13px;line-height:1.35;color:var(--faint)}
+.chev::after{content:'';display:block;flex:none;width:8px;height:8px;margin-right:4px;border-right:2px solid var(--faint);border-top:2px solid var(--faint);transform:rotate(45deg)}
+.thumb{width:56px;height:56px;border-radius:var(--r-sm);object-fit:cover;background:var(--track);flex:none}
+.hero{width:100%;height:340px;object-fit:cover;background:var(--track)}
+.photo-card{display:block;background:var(--surface);border-radius:var(--r-card);overflow:hidden}
+.photo-card img{width:100%;height:180px;object-fit:cover;background:var(--track)}
+.photo-card.tall img{height:300px}
+.photo-card .in{padding:14px 16px;display:grid;gap:4px}
+.credit{font-size:11px;line-height:1.3;color:var(--faint)}
+.app-icon{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;font-size:44px;border-radius:calc(var(--r-sm) * .9 + 2px);background:var(--accent);overflow:hidden}
+.app-icon{color:var(--on-accent)}
+.app-icon::after{content:'';display:block;background:currentColor}.app-icon::after{width:60%;height:52%;margin-top:8%;border-radius:999px 999px 3px 3px}
+.app-icon.sm{width:32px;height:32px;font-size:32px;border-radius:calc(var(--r-sm) * .7 + 1px)}
+.app-icon.lg{width:76px;height:76px;font-size:76px;border-radius:calc(var(--r-sm) * 1.5)}
+.deep{background:var(--deep);color:#fff;border-radius:var(--r-card);padding:20px}
+.deep .lead,.deep .mid,.deep .small,.deep .s,.deep .credit{color:rgba(255,255,255,.78)}
+.deep .pill{background:#fff;color:#111113}
+.screen.deep{border-radius:0;padding-left:0;padding-right:0}
+.tint{background:var(--tint);border-radius:var(--r-card);padding:16px}
+.hero-top{position:relative}
+.hero-top>.over{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:52px 20px 32px;color:#fff;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,0))}
+.hero-top>.over .link{color:#fff}
+.screen.cover{padding:0;background:#111113;color:#fff;overflow:hidden}
+.screen.cover.is-on{display:flex;flex-direction:column;justify-content:flex-end;gap:16px;min-height:844px;padding:0 0 36px}
+.cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.screen.cover::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 42%,rgba(0,0,0,.82) 78%)}
+.cover>:not(img){position:relative;z-index:2}
+.cover>.over{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:52px 20px 0}
+.cover .lead,.cover .mid,.cover .small,.cover .s,.cover .credit{color:rgba(255,255,255,.8)}
+.cover .link{color:#fff}
+.cover .pill{background:#fff;color:#111113}
+.cover .dots i{background:rgba(255,255,255,.35)}
+.cover .dots i.on{background:#fff}
+.cover .foot{position:static;padding:0 20px;background:none}
+.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--track);flex:none}
+.avatar.lg{width:88px;height:88px}
+.initials{display:inline-grid;place-items:center;font:600 15px var(--d);color:var(--mid);background:var(--track)}
+.avatar.lg.initials{font-size:28px}
+.pill{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:58px;padding:0 9px 0 24px;border-radius:var(--r-pill);background:var(--ink);color:var(--on-ink);font:600 16px var(--d)}
+.disc{display:grid;place-items:center;width:40px;height:40px;border-radius:calc(var(--r-pill) - 4px);background:var(--accent);color:var(--on-accent);flex:none}
+.disc::after{content:'';width:9px;height:9px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:translateX(-2px) rotate(45deg)}
+.quiet{display:flex;align-items:center;justify-content:center;width:100%;height:52px;border-radius:var(--r-pill);background:var(--raised);font:600 15px var(--d)}
+.link{font:500 15px var(--t);text-decoration:underline;text-underline-offset:3px}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:16px 20px 30px;background:linear-gradient(transparent,var(--bg) 28%);display:grid;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:var(--r-pill);background:var(--raised);font:500 14px var(--t);color:var(--ink)}
+.chip.on{background:var(--ink);color:var(--on-ink)}
+.chip.on{background:var(--deep);color:#fff}
+.choice{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:14px 16px;border-radius:var(--r-tile);background:var(--surface)}
+.choice::after{content:'';flex:none;margin-left:auto;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--track)}
+.choice.on::after{box-shadow:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%2712%27%20fill%3D%27%23F2F2F6%27%2F%3E%3Cpath%20d%3D%27M7%2012.5l3.2%203.2L17%209%27%20fill%3D%27none%27%20stroke%3D%27%23111113%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E") center/cover no-repeat}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{position:relative;display:block;border-radius:var(--r-tile);overflow:hidden;background:var(--surface)}
+.tile img{width:100%;aspect-ratio:1/1;height:auto;object-fit:cover;background:var(--track);transition:filter .2s}
+.tile .t{display:block;padding:12px 14px}
+.tile:has(img)::before{content:'';position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,0) 45%,rgba(0,0,0,.62));pointer-events:none}
+.tile:has(img) .t{position:absolute;left:0;right:0;bottom:0;color:#fff}
+.tile::after{content:'';position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.9),0 1px 4px rgba(0,0,0,.25)}
+.tile:not(:has(img))::after{box-shadow:inset 0 0 0 2px var(--track)}
+.tile.on::after{box-shadow:0 1px 4px rgba(0,0,0,.25);background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%2712%27%20fill%3D%27%23F2F2F6%27%2F%3E%3Cpath%20d%3D%27M7%2012.5l3.2%203.2L17%209%27%20fill%3D%27none%27%20stroke%3D%27%23111113%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E") center/cover no-repeat}
+.tile.on img{filter:saturate(1.08) brightness(.92)}
+.dots{display:flex;gap:6px;align-items:center}
+.dots i{width:8px;height:8px;border-radius:4px;background:var(--track)}
+.dots i.on{width:22px;background:var(--ink)}
+.stat{background:var(--surface);border-radius:var(--r-card);padding:16px;display:grid;gap:6px}
+.track{height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.track>span{display:block;height:100%;border-radius:4px;background:var(--ink)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.day{display:grid;justify-items:center;gap:6px;min-width:0;font:500 12px var(--t);color:var(--faint)}
+.day b{display:grid;place-items:center;width:100%;max-width:36px;aspect-ratio:1;border-radius:50%;font:600 15px var(--d);color:var(--ink);background:var(--surface)}
+.day.done b{background:var(--ink);color:var(--on-ink)}
+.day.today b{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.live{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:600 12px var(--d)}
+.note{background:var(--raised);border-radius:var(--r-tile);padding:14px 16px;color:var(--mid)}
+.field{display:grid;gap:6px}
+.field>span{font:500 14px var(--t);color:var(--mid)}
+.input{display:flex;align-items:center;min-height:52px;padding:0 16px;border-radius:var(--r-field);background:var(--surface);border:1px solid var(--line);color:var(--faint)}
+.seg{display:flex;padding:3px;border-radius:var(--r-sm);background:var(--track)}
+.seg>*{flex:1;text-align:center;padding:8px 6px;border-radius:calc(var(--r-sm) - 2px);font:500 14px var(--t);color:var(--mid)}
+.seg>.on{background:var(--surface);color:var(--ink)}
+.player{position:relative;display:block;border-radius:var(--r-card);overflow:hidden;background:var(--track)}
+.player img{width:100%;height:220px;object-fit:cover}
+.play{position:absolute;left:14px;bottom:14px;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--on-ink)}
+.play::after{content:'';margin-left:4px;border-left:14px solid currentColor;border-top:9px solid transparent;border-bottom:9px solid transparent}
+.bubble{max-width:82%;padding:12px 14px;border-radius:var(--r-tile);background:var(--surface)}
+.bubble.me{margin-left:auto;background:var(--ink);color:var(--on-ink)}
+.tabbar{position:fixed;left:16px;right:16px;bottom:20px;z-index:5;display:flex;justify-content:space-around;align-items:center;height:66px;padding:0 6px;border-radius:min(33px,calc(var(--r-card) + 8px));background:var(--surface);box-shadow:0 8px 28px var(--shadow)}
+.tab{display:grid;justify-items:center;gap:3px;min-width:58px;font:500 11px var(--t);color:var(--faint)}
+.tab svg{width:22px;height:22px}
+.tab.on{color:var(--ink)}
+.screen[data-frame=web]{background:var(--bg);padding-bottom:0}
+.site{max-width:1120px;margin:0 auto;padding:0 48px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:24px;height:76px}
+.site-nav .links{display:flex;align-items:center;gap:28px;font:500 15px var(--t);color:var(--mid)}
+.site-hero{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding:40px 0 72px}
+.site-hero .hero-title{font-size:56px;line-height:1.02}
+.site-hero img{width:100%;height:460px;object-fit:cover;border-radius:var(--r-card);background:var(--track)}
+.site-hero .pill{width:auto;display:inline-flex;gap:20px}
+.site-nav .link,.site-nav a{white-space:nowrap}
+.site-nav .link{text-decoration:none}
+.site-nav .pill{width:auto;height:48px;gap:16px}
+.site-nav .pill .disc{width:32px;height:32px}
+.site-band{padding:112px 0}
+.site-band .title{margin-bottom:24px}
+.site-band.tint{border-radius:0;padding:112px 0}
+.site-head{display:grid;gap:14px;max-width:680px;margin-bottom:48px}
+.site-head .title,.site-split .title{font-size:44px;line-height:1.04;letter-spacing:-.02em;margin:0}
+.site-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.site-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+/* The landing page sells: a full-bleed photo with the promise over it, the app itself in a phone, and bands that change pace (Nov 2026: the two-column hero and grey cards read as a brochure). */
+.site-cover{position:relative;display:flex;flex-direction:column;min-height:800px;background:#111113;color:#fff;overflow:hidden}
+.site-cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.site-cover::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 38%,rgba(0,0,0,.8) 94%)}
+.site-cover>*:not(img){position:relative;z-index:2}
+.site-cover>.site{width:100%}
+.site-mock{position:relative;display:block;background:#111113}
+.site-mock>img{display:block;width:100%;height:auto}
+.site-mock>a{position:absolute;inset:0}
+.site-cover .site-nav,.site-cover .site-nav .link{color:#fff}
+.site-cover .site-nav .pill,.site-cover .site-words .pill,.site-statement .pill{background:#fff;color:#111113}
+.site-hold{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:72px;align-items:end;margin-top:auto;padding-top:48px;padding-bottom:64px}
+.site-words{display:grid;gap:22px;justify-items:start;max-width:680px}
+.site-words .hero-title{font-size:72px;line-height:.98;letter-spacing:-.035em;text-wrap:balance}
+.site-words .lead{font-size:21px;max-width:540px;color:rgba(255,255,255,.86)}
+.site-words .pill{width:auto;gap:20px}
+.site-words .link,.site-cover>.credit,.site-words .credit{color:rgba(255,255,255,.8)}
+.site-cover>.credit{position:absolute;right:48px;bottom:18px}
+.site-cover.end{min-height:620px}
+.site-cover.end::before{background:rgba(0,0,0,.5)}
+.site-cover.end .site-words{margin:auto;padding:96px 0;justify-items:center;text-align:center}
+.site-cover.end .site-words .hero-title{font-size:64px}
+.site-phone{position:relative;width:300px;height:620px;border:10px solid #111113;border-radius:48px;background:var(--bg);color:var(--ink);overflow:hidden;padding-top:30px;box-shadow:0 40px 80px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.14)}
+.site-phone::before{content:'';position:absolute;top:9px;left:50%;width:84px;height:22px;margin-left:-42px;border-radius:12px;background:#111113;z-index:3}
+/* The phone's screen is laid out at a phone's 390 wide and shown at its 280, as a screenshot is: a week of 36px days or a strip of cards clipped at 280 wide. */
+.site-phone>*{zoom:.718}
+.site-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.site-step{display:grid;gap:12px;align-content:start}
+.site-step img{width:100%;height:320px;object-fit:cover;border-radius:var(--r-card);background:var(--track);margin-bottom:8px}
+.site-step .big-num{font-size:56px;letter-spacing:-.03em}
+.site-split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:80px;align-items:center}
+.site-split.flip>:first-child{order:2}
+.site-split>img{width:100%;height:600px;object-fit:cover;border-radius:var(--r-card);background:var(--track)}
+.site-split>.site-phone{justify-self:center}
+.site-split .stack-lg{justify-items:start}
+.site-split .stack-lg>.list,.site-split .stack-lg>.card{justify-self:stretch}
+.site-split .pill{width:auto;gap:20px}
+.site-strip{display:flex;gap:20px;overflow-x:auto;padding:0 calc((100% - 1024px) / 2);scrollbar-width:none}
+.site-strip>*{flex:none;width:360px}
+.site-strip .photo-card img{height:440px}
+.site-statement{border-radius:0;padding:136px 0}
+.site-big{font:600 64px/1.02 var(--d);letter-spacing:-.03em;max-width:960px;text-wrap:balance}
+.site-statement .lead{max-width:620px;margin-top:24px;font-size:20px}
+.site-price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.site-price>*{padding:32px}
+.site-price .big-num{font-size:56px}
+::selection{background:var(--accent);color:var(--on-accent)}
+.site-foot{display:flex;justify-content:space-between;gap:24px;padding:28px 0 40px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.screen[data-frame=laptop]{background:var(--g-bg);color:var(--g-text)}
+.dash{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{display:grid;align-content:start;gap:4px;padding:24px 14px;background:var(--g-side)}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 20px;font:600 17px var(--d);color:#fff}
+.brand i{display:grid;place-items:center;width:26px;height:26px;font-size:26px;border-radius:7px;background:var(--dash-accent);color:var(--on-dash);overflow:hidden}
+.brand i::after{content:'';display:block;background:currentColor}.brand i::after{width:60%;height:52%;margin-top:8%;border-radius:999px 999px 3px 3px}
+.side a{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:10px;font:500 14px var(--t);color:#C9CCD1}
+.side a.on{background:var(--g-card);color:#fff}
+.main{display:grid;align-content:start;gap:24px;padding:32px 40px}
+.d-title{font:600 28px/1.1 var(--d);color:#fff}
+.d-sub{font-size:14px;color:var(--g-mid)}
+.d-card{background:var(--g-card);border-radius:16px;padding:20px}
+.d-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.d-stat{background:var(--g-card);border-radius:16px;padding:18px 20px;display:grid;gap:6px}
+.d-stat .num{font-size:30px;line-height:1;color:#fff}
+.d-row{display:grid;grid-template-columns:2.2fr 1.4fr 1fr 1fr 110px;align-items:center;gap:16px;min-height:56px;padding:8px 4px;border-top:1px solid var(--g-line);font-size:14px}
+.d-row.head{min-height:36px;border-top:0;font-size:13px;color:var(--g-mid)}
+.d-row .avatar{width:32px;height:32px}
+.needs{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--needs-you)}
+.needs::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--needs-you)}
+.d-pill{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 16px;border-radius:999px;background:var(--dash-accent);color:var(--on-dash);font:600 14px var(--d)}
+.d-quiet{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 16px;border-radius:999px;background:var(--g-line);color:#fff;font:600 14px var(--d)}
+.d-chip{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--g-line);color:#C9CCD1;font-size:12px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:140px}
+.bars>span{flex:1;border-radius:6px 6px 0 0;background:#3A3A42}
+.bars>span.now{background:var(--dash-accent)}
+.screen[data-frame=laptop] .s,.screen[data-frame=laptop] .small,.screen[data-frame=laptop] .credit{color:var(--g-mid)}
+.screen[data-frame=laptop] .note{background:var(--g-card);color:#C9CCD1}
+.screen[data-frame=laptop] .initials{background:var(--g-line);color:#fff;font-size:13px}
+
+.mark{display:inline-grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;background:var(--mk,#26262b);color:#fff;font:700 14px/1 var(--d);letter-spacing:-.01em}
+.mark::before{content:'';display:block;width:56%;height:56%;background:currentColor;-webkit-mask:var(--g) center/contain no-repeat;mask:var(--g) center/contain no-repeat}
+.mark[data-l]::before{content:attr(data-l);width:auto;height:auto;background:none;-webkit-mask:none;mask:none}
+.mark.sm{width:28px;height:28px;border-radius:7px;font-size:11px}
+.mark.lg{width:56px;height:56px;border-radius:14px;font-size:18px}
+.mark-apple{--mk:#000000;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M12.152%206.896c-.948%200-2.415-1.078-3.96-1.04-2.04.027-3.91%201.183-4.961%203.014-2.117%203.675-.546%209.103%201.519%2012.09%201.013%201.454%202.208%203.09%203.792%203.039%201.52-.065%202.09-.987%203.935-.987%201.831%200%202.35.987%203.96.948%201.637-.026%202.676-1.48%203.676-2.948%201.156-1.688%201.636-3.325%201.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04%202.48-4.494%202.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675%201.09-4.61%201.09zM15.53%203.83c.843-1.012%201.4-2.427%201.245-3.83-1.207.052-2.662.805-3.532%201.818-.78.896-1.454%202.338-1.273%203.714%201.338.104%202.715-.688%203.559-1.701%27%2F%3E%3C%2Fsvg%3E")}
+.mark-facebook{--mk:#0866FF;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M9.101%2023.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085%201.848-5.978%205.858-5.978.401%200%20.955.042%201.468.103a8.68%208.68%200%200%201%201.141.195v3.325a8.623%208.623%200%200%200-.653-.036%2026.805%2026.805%200%200%200-.733-.009c-.707%200-1.259.096-1.675.309a1.686%201.686%200%200%200-.679.622c-.258.42-.374.995-.374%201.752v1.297h3.919l-.386%202.103-.287%201.564h-3.246v8.245C19.396%2023.238%2024%2018.179%2024%2012.044c0-6.627-5.373-12-12-12s-12%205.373-12%2012c0%205.628%203.874%2010.35%209.101%2011.647Z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-x{--mk:#000000;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M14.234%2010.162%2022.977%200h-2.072l-7.591%208.824L7.251%200H.258l9.168%2013.343L.258%2024H2.33l8.016-9.318L16.749%2024h6.993zm-2.837%203.299-.929-1.329L3.076%201.56h3.182l5.965%208.532.929%201.329%207.754%2011.09h-3.182z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-strava{--mk:#FC4C02;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M15.387%2017.944l-2.089-4.116h-3.065L15.387%2024l5.15-10.172h-3.066m-7.008-5.599l2.836%205.598h4.172L10.463%200l-7%2013.828h4.169%27%2F%3E%3C%2Fsvg%3E")}
+.mark-garmin{--mk:#000000;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M6.265%2012.024a.289.289%200%200%200-.236-.146h-.182a.289.289%200%200%200-.234.146l-1.449%203.025c-.041.079.004.138.094.138h.335c.132%200%20.193-.061.228-.134.037-.073.116-.234.13-.266.02-.045.083-.071.175-.071h1.559c.089%200%20.148.016.175.071.018.035.098.179.136.256a.24.24%200%200%200%20.234.142h.486c.089%200%20.13-.069.098-.132-.034-.061-1.549-3.029-1.549-3.029zm-.914%202.224c-.089%200-.132-.067-.094-.148l.571-1.222c.039-.081.1-.081.136%200l.555%201.222c.037.081-.006.148-.096.148H5.351zm12.105-2.201v3.001c0%20.083.073.138.163.138h.396c.089%200%20.163-.057.163-.146v-2.998c0-.089-.059-.163-.148-.163h-.411c-.09-.001-.163.054-.163.168zm-6.631%201.88c-.051-.073-.022-.154.063-.181%200%200%20.342-.102.506-.25.165-.146.246-.36.246-.636a1%201%200%200%200-.096-.457.787.787%200%200%200-.27-.303%201.276%201.276%200%200%200-.423-.171c-.165-.035-.386-.047-.386-.047a8.81%208.81%200%200%200-.325-.008H8.495a.164.164%200%200%200-.163.163v2.998c0%20.089.073.146.163.146h.388c.089%200%20.163-.057.163-.146v-1.193s.002%200%20.002-.002l.738-.002c.089%200%20.205.061.258.134l.766%201.077c.071.096.138.132.228.132h.508c.089%200%20.104-.085.073-.128-.032-.038-.794-1.126-.794-1.126zm-.311-.61a1.57%201.57%200%200%201-.213.028%208.807%208.807%200%200%201-.325.006h-.763a.164.164%200%200%201-.163-.163v-.608c0-.089.073-.163.163-.163h.762c.089%200%20.236.004.325.006%200%200%20.114.004.213.028a.629.629%200%200%201%20.24.098.358.358%200%200%201%20.126.148.473.473%200%200%201%200%20.374.352.352%200%200%201-.126.148.617.617%200%200%201-.239.098zm11.803-1.439c-.089%200-.163.059-.163.146v1.919c0%20.089-.051.11-.114.047l-1.921-1.992a.376.376%200%200%200-.276-.118h-.362c-.114%200-.163.061-.163.122v3.068c0%20.061.059.12.148.12h.362c.089%200%20.152-.049.152-.132l.002-2.021c0-.089.051-.11.114-.045l2.004%202.082a.36.36%200%200%200%20.279.116h.272a.164.164%200%200%200%20.163-.163v-2.986a.164.164%200%200%200-.163-.163h-.334zm-7.835%201.87c-.043.079-.116.077-.159%200l-.939-1.724a.262.262%200%200%200-.236-.146h-.51a.164.164%200%200%200-.163.163v2.996c0%20.089.059.15.163.15h.317c.089%200%20.154-.057.154-.142%200-.041.002-2.179.004-2.179.004%200%201.173%202.177%201.173%202.177a.105.105%200%200%200%20.189%200s1.179-2.173%201.181-2.173c.004%200%20.002%202.11.002%202.173%200%20.087.069.142.159.142h.364c.089%200%20.163-.045.163-.163V12.04a.164.164%200%200%200-.163-.163h-.488a.265.265%200%200%200-.244.142l-.967%201.729zM0%2013.529c0%201.616%201.653%201.697%201.984%201.697%201.098%200%201.561-.297%201.58-.309a.29.29%200%200%200%20.152-.264v-1.116a.186.186%200%200%200-.187-.187H2.151c-.104%200-.171.083-.171.187v.116c0%20.104.067.187.171.187h.797a.14.14%200%200%201%20.14.14v.52c-.157.065-.874.274-1.451.136-.836-.199-.901-.89-.901-1.096%200-.173.053-1.043%201.079-1.13.831-.071%201.378.264%201.384.268.098.051.199.014.254-.089l.104-.209c.043-.085.028-.175-.077-.246-.006-.004-.59-.319-1.494-.319C.055%2011.813%200%2013.354%200%2013.529zm22.134-2.478h-2.165c-.079%200-.148-.039-.187-.108s-.039-.146%200-.215l1.084-1.874a.21.21%200%200%201%20.187-.108.21.21%200%200%201%20.187.108l1.084%201.874a.203.203%200%200%201%200%20.215.22.22%200%200%201-.19.108zm1.488%203.447c.207%200%20.378.169.378.378a.379.379%200%200%201-.378.378.379.379%200%200%201-.378-.378.38.38%200%200%201%20.378-.378zm.002.7c.173%200%20.305-.14.305-.321s-.13-.321-.305-.321-.307.14-.307.321c0%20.18.13.321.307.321zm-.146-.543h.169c.102%200%20.152.041.152.124%200%20.071-.045.122-.114.122l.126.195h-.077l-.124-.195h-.061v.195h-.073v-.441h.002zm.073.189h.085c.055%200%20.091-.012.091-.069%200-.051-.045-.065-.091-.065h-.085v.134z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-fitbit{--mk:#00B0B9;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M13.298%201.825c0%20.976-.81%201.785-1.786%201.785-.972%200-1.784-.81-1.784-1.785%200-.973.813-1.785%201.784-1.785.976%200%201.786.813%201.786%201.785zm-1.786%203.243c-1.052%200-1.863.81-1.863%201.866%200%201.053.81%201.865%201.865%201.865%201.053%200%201.865-.811%201.865-1.865s-.825-1.866-1.875-1.866h.008zm0%205.029c-1.052%200-1.945.891-1.945%201.945s.894%201.945%201.947%201.945%201.946-.891%201.946-1.945-.894-1.945-1.946-1.945h-.002zm0%205.107c-1.052%200-1.863.81-1.863%201.864s.81%201.866%201.865%201.866c1.053%200%201.865-.811%201.865-1.866%200-.972-.825-1.864-1.875-1.864h.008zm0%205.191c-.972%200-1.784.809-1.784%201.784%200%20.97.813%201.781%201.784%201.781.977%200%201.786-.809%201.786-1.784%200-.973-.81-1.781-1.786-1.781zM16.46%204.823c-1.136%200-2.108.977-2.108%202.111%200%201.134.973%202.107%202.108%202.107%201.135%200%202.106-.975%202.106-2.107%200-1.135-.972-2.109-2.106-2.109v-.002zm0%205.03c-1.216%200-2.19.973-2.19%202.19%200%201.216.975%202.187%202.19%202.187%201.215%200%202.189-.971%202.189-2.189%200-1.216-.974-2.188-2.189-2.188zm0%205.108c-1.136%200-2.108.976-2.108%202.107%200%201.135.973%202.109%202.108%202.109%201.135%200%202.106-.976%202.106-2.109s-.971-2.107-2.106-2.107zm5.106-5.353c-1.296%200-2.43%201.055-2.43%202.434%200%201.297%201.051%202.433%202.43%202.433%201.381%200%202.434-1.065%202.434-2.444-.082-1.382-1.135-2.431-2.434-2.431v.008zM6.486%205.312c-.892%200-1.62.73-1.62%201.623%200%20.891.729%201.62%201.62%201.62.893%200%201.619-.729%201.619-1.62%200-.893-.727-1.62-1.619-1.62v-.003zm0%205.027c-.973%200-1.703.729-1.703%201.703%200%20.975.721%201.703%201.695%201.703s1.695-.73%201.695-1.703c0-.975-.735-1.703-1.71-1.703h.023zm0%205.107c-.892%200-1.62.731-1.62%201.62%200%20.895.729%201.623%201.62%201.623.893%200%201.619-.735%201.619-1.635s-.727-1.62-1.619-1.62v.012zm-5.025-4.863c-.813%200-1.461.646-1.461%201.459%200%20.81.648%201.459%201.46%201.459.81%200%201.459-.648%201.459-1.459s-.648-1.459-1.458-1.459z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-peloton{--mk:#181A1D;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M17.7283%205.7642l1.7307-3.0066c.5045-.8803.2077-2.0077-.6725-2.5121-.8802-.5044-2.0077-.2077-2.5121.6725l-1.7407%203.0066c-3.699-1.167-7.843.3462-9.8606%203.8473-1.2857%202.2253-1.444%204.7869-.6626%207.032l3.2044-5.5583c.732-1.2759%201.9286-2.1858%203.3528-2.5715%201.4242-.3857%202.9078-.188%204.1836.5539%202.6308%201.523%203.5407%204.9055%202.0176%207.5363-1.523%202.6308-4.8957%203.5407-7.5364%202.0176l1.8396-3.1846c.8803.5044%202.0077.2077%202.5122-.6726.5044-.8802.2076-2.0077-.6726-2.512-.8802-.5045-2.0077-.2078-2.5121.6725l-5.855%2010.1572c-.5044.8803-.2077%202.0077.6725%202.5121.8802.5044%202.0077.2077%202.5121-.6725L9.47%2020.0754c3.699%201.167%207.843-.3462%209.8606-3.8473%202.0176-3.4913%201.256-7.833-1.6022-10.4639z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-komoot{--mk:#6AA127;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M9.8%2014.829l2.2-3.43%202.2%203.43%205.962%205.962A11.946%2011.946%200%200%201%2012%2024c-3.043%200-5.935-1.14-8.162-3.209zM0%2012C0%205.385%205.385%200%2012%200c6.62%200%2012%205.385%2012%2012%200%202.663-.855%205.175-2.469%207.284l-6.018-6.018c.15-.412.226-.839.226-1.27A3.743%203.743%200%200%200%2012%208.257a3.743%203.743%200%200%200-3.739%203.739c0%20.431.075.858.226%201.27l-6.018%206.018A11.865%2011.865%200%200%201%200%2012Z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-nike{--mk:#111111;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M24%207.8L6.442%2015.276c-1.456.616-2.679.925-3.668.925-1.12%200-1.933-.392-2.437-1.177-.317-.504-.41-1.143-.28-1.918.13-.775.476-1.6%201.036-2.478.467-.71%201.232-1.643%202.297-2.8a6.122%206.122%200%2000-.784%201.848c-.28%201.195-.028%202.072.756%202.632.373.261.886.392%201.54.392.522%200%201.11-.084%201.764-.252L24%207.8z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-spotify{--mk:#1ED760;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M12%200C5.4%200%200%205.4%200%2012s5.4%2012%2012%2012%2012-5.4%2012-12S18.66%200%2012%200zm5.521%2017.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9%204.56-1.021%208.52-.6%2011.64%201.32.42.18.479.659.301%201.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6%209.9%2015%2010.561%2018.72%2012.84c.361.181.54.78.241%201.2zm.12-3.36C15.24%208.4%208.82%208.16%205.16%209.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381%204.26-1.26%2011.28-1.02%2015.721%201.621.539.3.719%201.02.419%201.56-.299.421-1.02.599-1.559.3z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-youtube{--mk:#FF0000;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M23.498%206.186a3.016%203.016%200%200%200-2.122-2.136C19.505%203.545%2012%203.545%2012%203.545s-7.505%200-9.377.505A3.017%203.017%200%200%200%20.502%206.186C0%208.07%200%2012%200%2012s0%203.93.502%205.814a3.016%203.016%200%200%200%202.122%202.136c1.871.505%209.376.505%209.376.505s7.505%200%209.377-.505a3.015%203.015%200%200%200%202.122-2.136C24%2015.93%2024%2012%2024%2012s0-3.93-.502-5.814zM9.545%2015.568V8.432L15.818%2012l-6.273%203.568z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-instagram{--mk:#FF0069;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228%201.3877-.6652.6677-1.075%201.3368-1.3802%202.127-.2954.7638-.4956%201.6365-.552%202.914-.0564%201.2775-.0689%201.6882-.0626%204.947.0062%203.2586.0206%203.6671.0825%204.9473.061%201.2765.264%202.1482.5635%202.9107.308.7889.72%201.4573%201.388%202.1228.6679.6655%201.3365%201.0743%202.1285%201.38.7632.295%201.6361.4961%202.9134.552%201.2773.056%201.6884.069%204.9462.0627%203.2578-.0062%203.668-.0207%204.9478-.0814%201.28-.0607%202.147-.2652%202.9098-.5633.7889-.3086%201.4578-.72%202.1228-1.3881.665-.6682%201.0745-1.3378%201.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982%201.33%2020.628.9208%2019.8378.6165%2019.074.321%2018.2017.1197%2016.9244.0645%2015.6471.0093%2015.236-.005%2011.977.0014%208.718.0076%208.31.0215%207.0301.0839m.1402%2021.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814%201.3783-.9003.423-.1651%201.0575-.3614%202.227-.4171%201.2655-.06%201.6447-.072%204.848-.079%203.2033-.007%203.5835.005%204.8495.0608%201.169.0508%201.8053.2445%202.228.408.5608.216.96.4754%201.3816.895.4217.4194.6816.8176.9005%201.3787.1653.4217.3617%201.056.4169%202.2263.0602%201.2655.0739%201.645.0796%204.848.0058%203.203-.0055%203.5834-.061%204.848-.051%201.17-.245%201.8055-.408%202.2294-.216.5604-.4763.96-.8954%201.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953%205.5864A1.44%201.44%200%201%200%2018.39%204.144a1.44%201.44%200%200%200-1.437%201.4424M5.8385%2012.012c.0067%203.4032%202.7706%206.1557%206.173%206.1493%203.4026-.0065%206.157-2.7701%206.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156%202.771-6.1496%206.1738M8%2012.0077a4%204%200%201%201%204.008%203.9921A3.9996%203.9996%200%200%201%208%2012.0077%27%2F%3E%3C%2Fsvg%3E")}
+.mark-tiktok{--mk:#000000;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M12.525.02c1.31-.02%202.61-.01%203.91-.02.08%201.53.63%203.09%201.75%204.17%201.12%201.11%202.7%201.62%204.24%201.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01%202.92.01%205.84-.02%208.75-.08%201.4-.54%202.79-1.35%203.94-1.31%201.92-3.58%203.17-5.91%203.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9%201.12-3.72%202.58-4.96%201.66-1.44%203.98-2.13%206.15-1.72.02%201.48-.04%202.96-.04%204.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11%201.04-1.36%201.75-.21.51-.15%201.07-.14%201.61.24%201.64%201.82%203.02%203.5%202.87%201.12-.01%202.19-.66%202.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-whatsapp{--mk:#25D366;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M17.472%2014.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94%201.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198%200-.52.074-.792.372-.272.297-1.04%201.016-1.04%202.479%200%201.462%201.065%202.875%201.213%203.074.149.198%202.096%203.2%205.077%204.487.709.306%201.262.489%201.694.625.712.227%201.36.195%201.871.118.571-.085%201.758-.719%202.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421%207.403h-.004a9.87%209.87%200%2001-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86%209.86%200%2001-1.51-5.26c.001-5.45%204.436-9.884%209.888-9.884%202.64%200%205.122%201.03%206.988%202.898a9.825%209.825%200%20012.893%206.994c-.003%205.45-4.437%209.884-9.885%209.884m8.413-18.297A11.815%2011.815%200%200012.05%200C5.495%200%20.16%205.335.157%2011.892c0%202.096.547%204.142%201.588%205.945L.057%2024l6.305-1.654a11.882%2011.882%200%20005.683%201.448h.005c6.554%200%2011.89-5.335%2011.893-11.893a11.821%2011.821%200%2000-3.48-8.413Z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-zoom{--mk:#0B5CFF;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M5.033%2014.649H.743a.74.74%200%200%201-.686-.458.74.74%200%200%201%20.16-.808L3.19%2010.41H1.06A1.06%201.06%200%200%201%200%209.35h3.957c.301%200%20.57.18.686.458a.74.74%200%200%201-.161.808L1.51%2013.59h2.464c.585%200%201.06.475%201.06%201.06zM24%2011.338c0-1.14-.927-2.066-2.066-2.066-.61%200-1.158.265-1.537.686a2.061%202.061%200%200%200-1.536-.686c-1.14%200-2.066.926-2.066%202.066v3.311a1.06%201.06%200%200%200%201.06-1.06v-2.251a1.004%201.004%200%200%201%202.013%200v2.251c0%20.586.474%201.06%201.06%201.06v-3.311a1.004%201.004%200%200%201%202.012%200v2.251c0%20.586.475%201.06%201.06%201.06zM16.265%2012a2.728%202.728%200%201%201-5.457%200%202.728%202.728%200%200%201%205.457%200zm-1.06%200a1.669%201.669%200%201%200-3.338%200%201.669%201.669%200%200%200%203.338%200zm-4.82%200a2.728%202.728%200%201%201-5.458%200%202.728%202.728%200%200%201%205.457%200zm-1.06%200a1.669%201.669%200%201%200-3.338%200%201.669%201.669%200%200%200%203.338%200z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-gmail{--mk:#EA4335;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M24%205.457v13.909c0%20.904-.732%201.636-1.636%201.636h-3.819V11.73L12%2016.64l-6.545-4.91v9.273H1.636A1.636%201.636%200%200%201%200%2019.366V5.457c0-2.023%202.309-3.178%203.927-1.964L5.455%204.64%2012%209.548l6.545-4.91%201.528-1.145C21.69%202.28%2024%203.434%2024%205.457z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-googlecalendar{--mk:#4285F4;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M18.316%205.684H24v12.632h-5.684V5.684zM5.684%2024h12.632v-5.684H5.684V24zM18.316%205.684V0H1.895A1.894%201.894%200%200%200%200%201.895v16.421h5.684V5.684h12.632zm-7.207%206.25v-.065c.272-.144.5-.349.687-.617s.279-.595.279-.982c0-.379-.099-.72-.3-1.025a2.05%202.05%200%200%200-.832-.714%202.703%202.703%200%200%200-1.197-.257c-.6%200-1.094.156-1.481.467-.386.311-.65.671-.793%201.078l1.085.452c.086-.249.224-.461.413-.633.189-.172.445-.257.767-.257.33%200%20.602.088.816.264a.86.86%200%200%201%20.322.703c0%20.33-.12.589-.36.778-.24.19-.535.284-.886.284h-.567v1.085h.633c.407%200%20.748.109%201.02.327.272.218.407.499.407.843%200%20.336-.129.614-.387.832s-.565.327-.924.327c-.351%200-.651-.103-.897-.311-.248-.208-.422-.502-.521-.881l-1.096.452c.178.616.505%201.082.977%201.401.472.319.984.478%201.538.477a2.84%202.84%200%200%200%201.293-.291c.382-.193.684-.458.902-.794.218-.336.327-.72.327-1.149%200-.429-.115-.797-.344-1.105a2.067%202.067%200%200%200-.881-.689zm2.093-1.931l.602.913L15%2010.045v5.744h1.187V8.446h-.827l-2.158%201.557zM22.105%200h-3.289v5.184H24V1.895A1.894%201.894%200%200%200%2022.105%200zm-3.289%2023.5l4.684-4.684h-4.684V23.5zM0%2022.105C0%2023.152.848%2024%201.895%2024h3.289v-5.184H0v3.289z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-calendly{--mk:#006BFF;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M19.655%2014.262c.281%200%20.557.023.828.064%200%20.005-.005.01-.005.014-.105.267-.234.534-.381.786l-1.219%202.106c-1.112%201.936-3.177%203.127-5.411%203.127h-2.432c-2.23%200-4.294-1.191-5.412-3.127l-1.218-2.106a6.251%206.251%200%200%201%200-6.252l1.218-2.106C6.736%204.832%208.8%203.641%2011.035%203.641h2.432c2.23%200%204.294%201.191%205.411%203.127l1.219%202.106c.147.252.271.519.381.786%200%20.004.005.009.005.014-.267.041-.543.064-.828.064-1.816%200-2.501-.607-3.291-1.306-.764-.676-1.711-1.517-3.44-1.517h-1.029c-1.251%200-2.387.455-3.2%201.278-.796.805-1.233%201.904-1.233%203.099v1.411c0%201.196.437%202.295%201.233%203.099.813.823%201.949%201.278%203.2%201.278h1.034c1.729%200%202.676-.841%203.439-1.517.791-.703%201.471-1.306%203.287-1.301Zm.005-3.237c.399%200%20.794-.036%201.179-.11-.002-.004-.002-.01-.002-.014-.073-.414-.193-.823-.349-1.218.731-.12%201.407-.396%201.986-.819%200-.004-.005-.013-.005-.018-.331-1.085-.832-2.101-1.489-3.03-.649-.915-1.435-1.719-2.331-2.395-1.867-1.398-4.088-2.138-6.428-2.138-1.448%200-2.855.28-4.175.841-1.273.543-2.423%201.315-3.407%202.299S2.878%206.552%202.341%207.83c-.557%201.324-.842%202.726-.842%204.175%200%201.448.281%202.855.842%204.174.542%201.274%201.314%202.423%202.298%203.407s2.129%201.761%203.407%202.299c1.324.556%202.727.841%204.175.841%202.34%200%204.561-.74%206.428-2.137a10.815%2010.815%200%200%200%202.331-2.396c.652-.929%201.158-1.949%201.489-3.03%200-.004.005-.014.005-.018-.579-.423-1.255-.699-1.986-.819.161-.395.276-.804.349-1.218.005-.009.005-.014.005-.023.869.166%201.692.506%202.404%201.035.685.505.552%201.075.446%201.416C22.184%2020.437%2017.619%2024%2012.221%2024c-6.625%200-12-5.375-12-12s5.37-12%2012-12c5.398%200%209.963%203.563%2011.471%208.464.106.341.239.915-.446%201.421-.717.529-1.535.873-2.404%201.034.128.716.128%201.45%200%202.166-.387-.074-.782-.11-1.182-.11-4.184%200-3.968%202.823-6.736%202.823h-1.029c-1.899%200-3.15-1.357-3.15-3.095v-1.411c0-1.738%201.251-3.094%203.15-3.094h1.034c2.768%200%202.552%202.823%206.731%202.827Z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-applemusic{--mk:#FA243C;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M23.994%206.124a9.23%209.23%200%2000-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022%205.022%200%2000-1.877-.726%2010.496%2010.496%200%2000-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026-.747.043-1.49.123-2.193.4-1.336.53-2.3%201.452-2.865%202.78-.192.448-.292.925-.363%201.408-.056.392-.088.785-.1%201.18%200%20.032-.007.062-.01.093v12.223c.01.14.017.283.027.424.05.815.154%201.624.497%202.373.65%201.42%201.738%202.353%203.234%202.801.42.127.856.187%201.293.228.555.053%201.11.06%201.667.06h11.03a12.5%2012.5%200%20001.57-.1c.822-.106%201.596-.35%202.295-.81a5.046%205.046%200%20001.88-2.207c.186-.42.293-.87.37-1.324.113-.675.138-1.358.137-2.04-.002-3.8%200-7.595-.003-11.393zm-6.423%203.99v5.712c0%20.417-.058.827-.244%201.206-.29.59-.76.962-1.388%201.14-.35.1-.706.157-1.07.173-.95.045-1.773-.6-1.943-1.536a1.88%201.88%200%20011.038-2.022c.323-.16.67-.25%201.018-.324.378-.082.758-.153%201.134-.24.274-.063.457-.23.51-.516a.904.904%200%2000.02-.193c0-1.815%200-3.63-.002-5.443a.725.725%200%2000-.026-.185c-.04-.15-.15-.243-.304-.234-.16.01-.318.035-.475.066-.76.15-1.52.303-2.28.456l-2.325.47-1.374.278c-.016.003-.032.01-.048.013-.277.077-.377.203-.39.49-.002.042%200%20.086%200%20.13-.002%202.602%200%205.204-.003%207.805%200%20.42-.047.836-.215%201.227-.278.64-.77%201.04-1.434%201.233-.35.1-.71.16-1.075.172-.96.036-1.755-.6-1.92-1.544-.14-.812.23-1.685%201.154-2.075.357-.15.73-.232%201.108-.31.287-.06.575-.116.86-.177.383-.083.583-.323.6-.714v-.15c0-2.96%200-5.922.002-8.882%200-.123.013-.25.042-.37.07-.285.273-.448.546-.518.255-.066.515-.112.774-.165.733-.15%201.466-.296%202.2-.444l2.27-.46c.67-.134%201.34-.27%202.01-.403.22-.043.442-.088.663-.106.31-.025.523.17.554.482.008.073.012.148.012.223.002%201.91.002%203.822%200%205.732z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-notion{--mk:#000000;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M4.459%204.208c.746.606%201.026.56%202.428.466l13.215-.793c.28%200%20.047-.28-.046-.326L17.86%201.968c-.42-.326-.981-.7-2.055-.607L3.01%202.295c-.466.046-.56.28-.374.466zm.793%203.08v13.904c0%20.747.373%201.027%201.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42%200%20.84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748%200-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21%2019s0%20.84-1.168.84l-3.222.186c-.093-.186%200-.653.327-.746l.84-.233V9.854L7.822%209.76c-.094-.42.14-1.026.793-1.073l3.456-.233%204.764%207.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936%201.035l13.31-.98c1.634-.14%202.055-.047%203.082.7l4.249%202.986c.7.513.934.653.934%201.213v16.378c0%201.026-.373%201.634-1.68%201.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54%201.447-1.632z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-google,.mark-applehealth{background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.mark-google::before,.mark-applehealth::before{-webkit-mask:none;mask:none;background:center/contain no-repeat}
+.mark-google::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20fill%3D%27%234285F4%27%20d%3D%27M23.52%2012.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.46a5.52%205.52%200%200%201-2.4%203.62v3h3.88c2.27-2.09%203.58-5.17%203.58-8.81z%27%2F%3E%3Cpath%20fill%3D%27%2334A853%27%20d%3D%27M12%2024c3.24%200%205.96-1.07%207.94-2.91l-3.88-3c-1.07.72-2.45%201.15-4.06%201.15-3.13%200-5.78-2.11-6.73-4.95H1.26v3.1A12%2012%200%200%200%2012%2024z%27%2F%3E%3Cpath%20fill%3D%27%23FBBC05%27%20d%3D%27M5.27%2014.29A7.2%207.2%200%200%201%204.9%2012c0-.79.14-1.56.38-2.29V6.61H1.26A12%2012%200%200%200%200%2012c0%201.94.46%203.77%201.26%205.39l4.01-3.1z%27%2F%3E%3Cpath%20fill%3D%27%23EA4335%27%20d%3D%27M12%204.77c1.76%200%203.34.61%204.59%201.8l3.44-3.44C17.95%201.19%2015.23%200%2012%200A12%2012%200%200%200%201.26%206.61l4.01%203.1C6.22%206.88%208.87%204.77%2012%204.77z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-applehealth::before{width:64%;height:64%;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27h%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23FF6482%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23FF2D55%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%27url(%23h)%27%20d%3D%27M12%2021.2C6.4%2016.9%202.5%2013.4%202.5%208.9%202.5%206%204.7%203.8%207.4%203.8c1.9%200%203.6%201%204.6%202.6%201-1.6%202.7-2.6%204.6-2.6%202.7%200%204.9%202.2%204.9%205.1%200%204.5-3.9%208-9.5%2012.3z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-email{--mk:#5f6368;--g:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M3%205h18a1%201%200%200%201%201%201v12a1%201%200%200%201-1%201H3a1%201%200%200%201-1-1V6a1%201%200%200%201%201-1zm1.4%202L12%2012.3%2019.6%207H4.4zM4%209.2V17h16V9.2l-8%205.6-8-5.6z%27%2F%3E%3C%2Fsvg%3E")}
+.mark-garmin::before{width:84%}
+.sso{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:54px;padding:0 18px;border-radius:var(--r-pill);background:var(--surface);color:var(--ink);border:1px solid var(--line);font:600 16px var(--d)}
+.sso .mark{width:22px;height:22px;border-radius:0;background:none;box-shadow:none;color:var(--ink)}
+.sso .mark::before{width:100%;height:100%}
+.sso.apple{background:#000;border-color:#000;color:#fff}
+.sso.apple .mark{color:#fff}
+.sso .mark-facebook{color:#0866FF}
+.sso .mark-x{color:var(--ink)}
+.sso .mark-email{color:var(--mid)}
+
+/* Nothing is wider than its screen: a sideways strip in a grid once pushed a whole screen past the phone's edge. */
+.screen[data-frame=phone]{overflow-x:clip}
+.stack>*,.stack-sm>*,.stack-lg>*,.grid-2>*,.grid-3>*,.card>*,.deep>*,.tint>*,.list>*{min-width:0}
+.scroll-x{max-width:100%}
+.row>.num,.row>.chip,.row>.mark,.row>.thumb,.row>.avatar{flex:none}
+.t,.s,.title,.heading,.hero-title,.lead,.label{overflow-wrap:anywhere}
+/* Surfaces on a deep card or over a photo take its white words: a .stat there was white on white. */
+.deep .stat,.deep .card,.deep .list,.deep .note,.cover .stat,.cover .card{background:rgba(255,255,255,.12);color:#fff}
+.deep .list>.row+.row{border-top-color:rgba(255,255,255,.16)}
+.deep .chip,.cover .chip{background:rgba(255,255,255,.16);color:#fff}
+</style></head>
+<body data-view="web" data-start="">
+<section id="landing" data-unit="landing" data-frame="web" class="screen" data-title="Landing page">
+<header class="site-cover">
+<img src="https://images.unsplash.com/photo-1588627262052-34fcd9eb1834?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQ2Mzk3fDB8MXxzZWFyY2h8OXx8Y2xlYXJpbmd8ZW58MXwwfHx8MTc5NjI5NzIxMHww&ixlib=rb-4.1.0&q=80&w=1080" alt="Light opening up in a clearing">
+<div class="site">
+<nav class="site-nav">
+<span class="row-x"><span class="app-icon sm"></span><span class="label">Clearing</span></span>
+<span class="row-x">
+<a class="link" data-go="landing">How it works</a>
+<a class="link" data-go="pro">Pricing</a>
+<a class="link" data-go="onboarding">Flat-fee advice</a>
+<a class="link" data-go="onboarding">Sign in</a>
+<a class="pill" data-go="onboarding"><span>Get started</span><span class="disc"></span></a>
+</span>
+</nav>
+<div class="site-hold">
+<div class="site-words">
+<h1 class="hero-title">Check your ISA and pension values in one place.</h1>
+<p class="lead">Live balances from Vanguard, AJ Bell, HL, Nest and more, feeding a lifetime plan you control.</p>
+<div class="row-x">
+<a class="pill" data-go="onboarding"><span>Get started in the browser</span><span class="disc"></span></a>
+</div>
+</div>
+<div class="site-phone">
+<div class="pad stack">
+<div class="between">
+<span class="row-x"><span class="app-icon sm"></span><span class="label">Clearing</span></span>
+<span class="avatar initials">TB</span>
+</div>
+<div class="heading">You're 54% of the way to FI</div>
+<div class="stack-sm">
+<div class="track"><span style="width:54%"></span></div>
+<div class="between"><span class="small">Retire at 57, 13 years to go</span><span class="small">74% success</span></div>
+</div>
+<div class="card stack-sm">
+<span class="small">Invested, this week</span>
+<span class="big-num">£810,100</span>
+<span class="small">via 6 providers, updated 06:12</span>
+</div>
+<div class="list">
+<div class="row"><div class="grow"><div class="t">AJ Bell SIPP</div><div class="s">via AJ Bell</div></div><span class="num">£312,400</span></div>
+<div class="row"><div class="grow"><div class="t">Vanguard UK ISA</div><div class="s">via Vanguard UK</div></div><span class="num">£148,900</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span class="credit">Photo by Mateusz Stępień on Unsplash</span>
+</header>
+
+<div class="site-band">
+<div class="site">
+<div class="site-head">
+<h2 class="title">How Clearing works</h2>
+<p class="lead">From scattered pots to one plan you can test.</p>
+</div>
+<div class="site-steps">
+<div class="site-step">
+<img src="https://images.unsplash.com/photo-1707157284454-553ef0a4ed0d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQ2Mzk3fDB8MXxzZWFyY2h8M3x8ZmluYW5jaWFsJTIwcGxhbm5pbmclMjBkZXNrfGVufDF8MHx8fDE3OTYyOTcwNzB8MA&ixlib=rb-4.1.0&q=80&w=1080" alt="Office desk with a smartphone and financial charts">
+<span class="big-num">1</span>
+<div class="heading">Connect your pots</div>
+<p class="mid">Vanguard UK, AJ Bell, Hargreaves Lansdown, Nest, Aviva, Scottish Widows, L&amp;G and AEGON, each with its source shown.</p>
+<span class="credit">Photo by Jakub Żerdzicki on Unsplash</span>
+</div>
+<div class="site-step">
+<img src="https://images.unsplash.com/photo-1664575602276-acd073f104c1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQ2Mzk3fDB8MXxzZWFyY2h8NHx8ZmluYW5jaWFsJTIwcGxhbm5pbmclMjBkZXNrfGVufDF8MHx8fDE3OTYyOTcwNzB8MA&ixlib=rb-4.1.0&q=80&w=1080" alt="A person sitting at a table with a laptop">
+<span class="big-num">2</span>
+<div class="heading">Build your lifetime plan</div>
+<p class="mid">Family, income, spending and goals on a timeline, then the cashflow model to age 100.</p>
+<span class="credit">Photo by Microsoft 365 on Unsplash</span>
+</div>
+<div class="site-step">
+<img src="https://images.unsplash.com/photo-1709880945165-d2208c6ad2ec?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQ2Mzk3fDB8MXxzZWFyY2h8MXx8Y2FsY3VsYXRvciUyMGJ1ZGdldHxlbnwxfDB8fHwxNzk2Mjk3MzMxfDA&ixlib=rb-4.1.0&q=80&w=1080" alt="A calculator on a table next to a laptop">
+<span class="big-num">3</span>
+<div class="heading">Test the what-ifs</div>
+<p class="mid">Retire at 57, take a 30% crash in year one, and see both plans side by side.</p>
+<span class="credit">Photo by Jakub Żerdzicki on Unsplash</span>
+</div>
+</div>
+</div>
+</div>
+
+<div class="site-statement deep">
+<div class="site">
+<p class="site-big">Planning at an adviser's depth, with the decisions kept yours.</p>
+<p class="lead">Built by a financial planner, for people who would rather steer themselves.</p>
+</div>
+</div>
+
+<div class="site-band">
+<div class="site">
+<div class="site-split">
+<img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQ2Mzk3fDB8MXxzZWFyY2h8Mnx8ZmluYW5jaWFsJTIwcGxhbm5pbmclMjBkZXNrfGVufDF8MHx8fDE3OTYyOTcwNzB8MA&ixlib=rb-4.1.0&q=80&w=1080" alt="A person holding a paper near a pen and calculator">
+<div class="stack-lg">
+<h2 class="title">What members get</h2>
+<div class="list">
+<div class="row"><div class="grow"><div class="t">Live wealth dashboard</div><div class="s">Net worth, growth and cost of investing, updated from your providers</div></div></div>
+<div class="row"><div class="grow"><div class="t">Lifetime cashflow planner</div><div class="s">Every pot's value to age 100, shortfall years in red</div></div></div>
+<div class="row"><div class="grow"><div class="t">Scenario stress tests</div><div class="s">Base plan beside what-if, with the success rate for each</div></div></div>
+<div class="row"><div class="grow"><div class="t">Drawdown order planner</div><div class="s">Which pot pays first, and the tax paid each year</div></div></div>
+<div class="row"><div class="grow"><div class="t">Exact tax position and allowance tracker</div><div class="s">Your ISA, pension and CGT room, and the 60% trap</div></div></div>
+</div>
+<a class="pill" data-go="onboarding"><span>Get started</span><span class="disc"></span></a>
+<span class="credit">Photo by Kelly Sikkema on Unsplash</span>
+</div>
+</div>
+</div>
+</div>
+
+<div class="site-band tint">
+<div class="site">
+<div class="site-head">
+<h2 class="title">Work towards a date of your own</h2>
+<p class="lead">Pick a goal or write your own, and book a planner when you want a person.</p>
+</div>
+</div>
+<div class="site-strip">
+<div class="photo-card">
+<img src="https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQ2Mzk3fDB8MXxzZWFyY2h8MXx8cmV0aXJlbWVudCUyMHBsYW5uaW5nfGVufDF8MHx8fDE3OTYyOTczMzF8MA&ixlib=rb-4.1.0&q=80&w=1080" alt="A person writing a bucket list in a book">
+<div class="in"><div class="heading">Retiring at 57</div><div class="s">Home while the children still are</div><span class="credit">Photo by Glenn Carstens-Peters on Unsplash</span></div>
+</div>
+<div class="photo-card">
+<img src="https://images.unsplash.com/photo-1633158829875-e5316a358c6f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQ2Mzk3fDB8MXxzZWFyY2h8NHx8cmV0aXJlbWVudCUyMHBsYW5uaW5nfGVufDF8MHx8fDE3OTYyOTczMzF8MA&ixlib=rb-4.1.0&q=80&w=1080" alt="A glass jar filled with coins and a plant">
+<div class="in"><div class="heading">Reaching Coast FI</div><div class="s">Growth alone carries you to your FI number</div><span class="credit">Photo by Towfiqu barbhuiya on Unsplash</span></div>
+</div>
+<div class="photo-card">
+<img src="https://images.unsplash.com/photo-1648201637025-1c77b9be3013?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQ2Mzk3fDB8MXxzZWFyY2h8M3x8Y2FsY3VsYXRvciUyMGJ1ZGdldHxlbnwxfDB8fHwxNzk2Mjk3MzMxfDA&ixlib=rb-4.1.0&q=80&w=1080" alt="A calculator and a pen on a piece of paper">
+<div class="in"><div class="heading">Estate under the IHT threshold</div><div class="s">£325,000 plus £175,000 residence</div><span class="credit">Photo by Aaron Lefler on Unsplash</span></div>
+</div>
+<div class="photo-card">
+<img src="https://images.unsplash.com/photo-1628348068343-c6a848d2b6dd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQ2Mzk3fDB8MXxzZWFyY2h8MXx8ZmluYW5jaWFsJTIwcGxhbm5pbmclMjBkZXNrfGVufDF8MHx8fDE3OTYyOTcwNzB8MA&ixlib=rb-4.1.0&q=80&w=1080" alt="A financial planner holding a tablet">
+<div class="in"><div class="heading">Flat-fee advice</div><div class="s">45 minutes with your coach, at [flat fee]</div><span class="credit">Photo by Towfiqu barbhuiya on Unsplash</span></div>
+</div>
+</div>
+</div>
+
+<div class="site-band">
+<div class="site">
+<div class="site-head">
+<h2 class="title">Pricing</h2>
+<p class="lead">Try Pro free for [trial length]. Flat-fee advice is booked separately, at [flat fee].</p>
+</div>
+<div class="site-price">
+<div class="card stack">
+<div class="heading">Monthly</div>
+<div class="big-num">[monthly price]</div>
+<div class="list">
+<div class="row"><div class="grow"><div class="t">Every Pro feature</div></div></div>
+<div class="row"><div class="grow"><div class="t">Free for [trial length]</div></div></div>
+<div class="row"><div class="grow"><div class="t">Cancel any time</div></div></div>
+</div>
+<a class="quiet" data-go="pro">Start free trial</a>
+</div>
+<div class="card deep stack">
+<div class="heading">Yearly</div>
+<div class="big-num">[yearly price]</div>
+<div class="list">
+<div class="row"><div class="grow"><div class="t">Every Pro feature</div></div></div>
+<div class="row"><div class="grow"><div class="t">Free for [trial length]</div></div></div>
+<div class="row"><div class="grow"><div class="t">Saves [yearly saving] against monthly</div></div></div>
+</div>
+<a class="pill" data-go="pro"><span>Start free trial</span><span class="disc"></span></a>
+</div>
+</div>
+</div>
+</div>
+
+<header class="site-cover end">
+<img src="https://images.unsplash.com/photo-1626266061368-46a8f578ddd6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQ2Mzk3fDB8MXxzZWFyY2h8Mnx8Y2FsY3VsYXRvciUyMGJ1ZGdldHxlbnwxfDB8fHwxNzk2Mjk3MzMxfDA&ixlib=rb-4.1.0&q=80&w=1080" alt="A person using a calculator at a desk with a coffee mug">
+<div class="site">
+<div class="site-words">
+<h2 class="hero-title">Know where you stand, then decide.</h2>
+<p class="lead">Connect your first pot and watch your plan take shape.</p>
+<div class="row-x">
+<a class="pill" data-go="onboarding"><span>Get started in the browser</span><span class="disc"></span></a>
+</div>
+</div>
+</div>
+<span class="credit">Photo by Towfiqu barbhuiya on Unsplash</span>
+</header>
+
+<div class="site">
+<footer class="site-foot">
+<span class="row-x"><span class="app-icon sm"></span><span class="label">Clearing</span></span>
+<span class="row-x">
+<a class="link" data-go="landing">How it works</a>
+<a class="link" data-go="pro">Pricing</a>
+<a class="link" data-go="onboarding">Flat-fee advice</a>
+<a class="link" data-go="coach-people">Clearing for coaches</a>
+</span>
+</footer>
+</div>
+</section>
+<section id="onboarding-1" data-unit="onboarding" data-frame="phone" class="screen" data-title="Sign in">
+<div class="pad stack-lg center" style="margin-top:72px">
+<span class="app-icon lg"></span>
+<div class="stack-sm">
+<h1 class="title">Clearing</h1>
+<p class="lead">Sign in to see every pot on one page.</p>
+</div>
+</div>
+<div class="pad stack section">
+<a class="sso" data-go="onboarding-2"><i class="mark mark-google"></i>Continue with Google</a>
+<p class="small center">or</p>
+<div class="field"><span>Email</span><div class="input">tom@example.com</div></div>
+<a class="sso" data-go="onboarding-2"><i class="mark mark-email"></i>Continue with email</a>
+</div>
+</section>
+
+<section id="onboarding-2" data-unit="onboarding" data-frame="phone" class="screen cover" data-title="The opening">
+<img src="https://images.unsplash.com/photo-1588627262052-34fcd9eb1834?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQ2Mzk3fDB8MXxzZWFyY2h8OXx8Y2xlYXJpbmd8ZW58MXwwfHx8MTc5NjI5NzIxMHww&ixlib=rb-4.1.0&q=80&w=1080" alt="Open ground in soft light">
+<div class="over">
+<span class="row-x"><span class="app-icon sm"></span><span class="label">Clearing</span></span>
+</div>
+<div class="pad stack">
+<h1 class="hero-title">What if you could see every pot, and every year ahead, on one page?</h1>
+<p class="lead">Your ISAs and pensions, feeding one lifetime plan that stays in your hands.</p>
+</div>
+<div class="pad">
+<a class="pill" data-go="onboarding-3"><span>Continue</span><span class="disc"></span></a>
+</div>
+<div class="pad"><span class="credit">Photo by Mateusz Stępień on Unsplash</span></div>
+</section>
+
+<section id="onboarding-3" data-unit="onboarding" data-frame="phone" class="screen" data-title="What are you here for">
+<div class="pad" style="margin-top:56px">
+<div class="row-x between">
+<div class="dots"><i class="on"></i><i></i><i></i></div>
+<a class="link" data-go="onboarding-4">Skip</a>
+</div>
+</div>
+<div class="pad stack-lg section">
+<div class="stack-sm">
+<h1 class="title">What are you here for?</h1>
+<p class="lead">Pick the goal you want to plan towards first. You can add more later.</p>
+</div>
+<div class="tiles" data-pick="one">
+<div class="tile on"><img src="https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQ2Mzk3fDB8MXxzZWFyY2h8MXx8cmV0aXJlbWVudCUyMHBsYW5uaW5nfGVufDF8MHx8fDE3OTYyOTczMzF8MA&ixlib=rb-4.1.0&q=80&w=1080" alt="Someone writing a bucket list in a notebook"><span class="t">Retiring at 57</span></div>
+<div class="tile"><img src="https://images.unsplash.com/photo-1633158829875-e5316a358c6f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQ2Mzk3fDB8MXxzZWFyY2h8NHx8cmV0aXJlbWVudCUyMHBsYW5uaW5nfGVufDF8MHx8fDE3OTYyOTczMzF8MA&ixlib=rb-4.1.0&q=80&w=1080" alt="A glass jar filled with coins and a plant"><span class="t">Reaching Coast FI</span></div>
+<div class="tile"><img src="https://images.unsplash.com/photo-1648201637025-1c77b9be3013?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQ2Mzk3fDB8MXxzZWFyY2h8M3x8Y2FsY3VsYXRvciUyMGJ1ZGdldHxlbnwxfDB8fHwxNzk2Mjk3MzMxfDA&ixlib=rb-4.1.0&q=80&w=1080" alt="A calculator and a pen on a sheet of paper"><span class="t">Estate under the IHT threshold</span></div>
+<div class="tile tint"><span class="t">Something of my own</span></div>
+</div>
+<span class="credit">Photos by Glenn Carstens-Peters, Towfiqu barbhuiya and Aaron Lefler on Unsplash</span>
+</div>
+<div class="foot">
+<a class="pill" data-go="onboarding-4"><span>Continue</span><span class="disc"></span></a>
+</div>
+</section>
+
+<section id="onboarding-4" data-unit="onboarding" data-frame="phone" class="screen" data-title="Who's in the plan">
+<div class="pad" style="margin-top:56px">
+<div class="row-x between">
+<div class="dots"><i></i><i class="on"></i><i></i></div>
+<a class="link" data-go="onboarding-5">Skip</a>
+</div>
+</div>
+<div class="pad stack-lg section">
+<div class="stack-sm">
+<h1 class="title">Who's in the plan?</h1>
+<p class="lead">Your plan starts empty. You add the rest yourself.</p>
+</div>
+<div class="list">
+<div class="row"><span class="avatar initials">TB</span><div class="grow"><div class="t">Tom</div><div class="s">Age 44</div></div><span class="chev"></span></div>
+<div class="row"><span class="avatar initials">SB</span><div class="grow"><div class="t">Sarah</div><div class="s">Age 42</div></div><span class="chev"></span></div>
+<div class="row"><span class="avatar initials">EB</span><div class="grow"><div class="t">Ella</div><div class="s">Child, age 12</div></div><span class="chev"></span></div>
+<div class="row"><span class="avatar initials">SB</span><div class="grow"><div class="t">Sam</div><div class="s">Child, age 9</div></div><span class="chev"></span></div>
+</div>
+<div class="tint card stack-sm">
+<div class="heading">Retire at 65, plan to 100 for two</div>
+<p class="small">The base case is pre-filled so you have something to test against. Change it any time.</p>
+</div>
+<div class="note">ONS life expectancy: Tom 86, Sarah 89. It shows beside your plan, so you can see how far the years to 100 stretch.</div>
+</div>
+<div class="foot">
+<a class="pill" data-go="onboarding-5"><span>Continue</span><span class="disc"></span></a>
+</div>
+</section>
+
+<section id="onboarding-5" data-unit="onboarding" data-frame="phone" class="screen" data-title="Connect your pots">
+<div class="pad" style="margin-top:56px">
+<div class="row-x between">
+<div class="dots"><i></i><i></i><i class="on"></i></div>
+<a class="link" data-go="onboarding-6">Skip</a>
+</div>
+</div>
+<div class="pad stack-lg section">
+<div class="stack-sm">
+<h1 class="title">Connect your pots</h1>
+<p class="lead">Balances come in live, so your plan always starts from today's numbers.</p>
+</div>
+<div class="list">
+<div class="row"><i class="mark" data-l="AJ"></i><div class="grow"><div class="t">AJ Bell SIPP</div><div class="s">Connected</div></div><span class="num">£312,400</span></div>
+<div class="row"><i class="mark" data-l="VG"></i><div class="grow"><div class="t">Vanguard UK</div><div class="s">Connected</div></div><span class="num">£148,900</span></div>
+<div class="row"><i class="mark" data-l="HL"></i><div class="grow"><div class="t">Hargreaves Lansdown</div><div class="s">Connected</div></div><span class="num">£96,300</span></div>
+<div class="row"><i class="mark" data-l="N"></i><div class="grow"><div class="t">Nest</div><div class="s">Connected</div></div><span class="num">£41,200</span></div>
+<div class="row"><i class="mark" data-l="AV"></i><div class="grow"><div class="t">Aviva</div><div class="s">Connected</div></div><span class="num">£188,700</span></div>
+<div class="row"><i class="mark" data-l="SW"></i><div class="grow"><div class="t">Scottish Widows</div><div class="s">Connected</div></div><span class="num">£22,600</span></div>
+<div class="row"><i class="mark" data-l="LG"></i><div class="grow"><div class="t">L&amp;G</div><div class="s">Not connected</div></div><a class="chip" data-go="onboarding-6">Connect</a></div>
+<div class="row"><i class="mark" data-l="AE"></i><div class="grow"><div class="t">AEGON</div><div class="s">Not connected</div></div><a class="chip" data-go="onboarding-6">Connect</a></div>
+</div>
+<p class="small">Read-only. We can see balances, never move money.</p>
+</div>
+<div class="foot">
+<a class="pill" data-go="onboarding-6"><span>Continue</span><span class="disc"></span></a>
+</div>
+</section>
+
+<section id="onboarding-6" data-unit="onboarding" data-frame="phone" class="screen" data-title="Your total">
+<div class="pad stack-lg center" style="margin-top:96px">
+<div class="stack-sm">
+<h1 class="title">You're 54% of the way to FI</h1>
+<p class="lead">Tom and Sarah, across 6 connected pots.</p>
+</div>
+<div class="deep card stack-sm center">
+<div class="big-num">£810,100</div>
+<div class="label">invested in total</div>
+<p class="small">via 6 providers, updated 06:12</p>
+</div>
+<div class="stack-sm">
+<div class="track"><span style="width:54%"></span></div>
+<p class="mid">Your FI number is £1,512,000, 28 times your £54,000 a year of spending.</p>
+</div>
+</div>
+<div class="foot">
+<a class="pill" data-go="home"><span>See my plan</span><span class="disc"></span></a>
+</div>
+</section>
+<section id="home" data-unit="home" data-frame="phone" class="screen" data-title="Home">
+<div class="pad stack-lg">
+<div class="between" style="margin-top:8px">
+<span class="row-x"><span class="app-icon sm"></span><span class="label">Clearing</span></span>
+<a data-go="account" aria-label="Account"><span class="avatar initials">TB</span></a>
+</div>
+
+<div class="stack">
+<h1 class="hero-title">Morning, Tom. You're 54% of the way to FI.</h1>
+<p class="lead">Your Scottish Widows pension is lagging. Moving it could add about £31,000 by 57.</p>
+</div>
+
+<div class="stack-sm">
+<div class="row-x">
+<img class="thumb" src="https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQ2Mzk3fDB8MXxzZWFyY2h8MXx8cmV0aXJlbWVudCUyMHBsYW5uaW5nfGVufDF8MHx8fDE3OTYyOTczMzF8MA&ixlib=rb-4.1.0&q=80&w=1080" alt="A bucket list being written in a notebook">
+<div class="grow">
+<div class="label">Retire at 57</div>
+<div class="small">13 years to go</div>
+</div>
+</div>
+<div class="track"><span style="width:54%"></span></div>
+<div class="between">
+<span class="small">£810,100 of your £1,512,000 FI number</span>
+<span class="small">74% success</span>
+</div>
+</div>
+
+<div class="chips">
+<a class="chip" data-go="wealth-2">Consolidate Scottish Widows</a>
+<a class="chip" data-go="allowances">Use £6,000 more ISA</a>
+<a class="chip" data-go="allowances">Bed and ISA £3,000</a>
+<a class="chip" data-go="tax-position-1">Check salary sacrifice</a>
+</div>
+
+<div class="stack">
+<h2 class="heading">Your next thing</h2>
+<a class="card deep stack-sm" data-go="tax-position-1">
+<span class="label">Salary sacrifice could save £4,800 this year</span>
+<span class="mid">Your £108,000 is in the 60% tax trap. Sacrificing £8,000 brings you back under £100,000.</span>
+<span class="row-x between"><span class="small">See your exact tax</span><span class="chev"></span></span>
+</a>
+</div>
+
+<div class="stack">
+<h2 class="heading">Saved</h2>
+<a class="card stack" data-go="stress-tests-1">
+<span class="label">Retire at 57</span>
+<div class="grid-2">
+<div class="stat"><span class="num">91%</span><span class="small">Base plan, retire at 65</span></div>
+<div class="stat"><span class="num">74%</span><span class="small">Retire at 57</span></div>
+</div>
+<span class="small">Chance the money lasts to 100. The what-if runs short from your age 91 unless you trim £4,000 a year.</span>
+</a>
+<div class="list">
+<a class="row" data-go="drawdown-1">
+<img class="thumb" src="https://images.unsplash.com/photo-1648201637025-1c77b9be3013?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQ2Mzk3fDB8MXxzZWFyY2h8M3x8Y2FsY3VsYXRvciUyMGJ1ZGdldHxlbnwxfDB8fHwxNzk2Mjk3MzMxfDA&ixlib=rb-4.1.0&q=80&w=1080" alt="A calculator and a pen on a sheet of paper">
+<div class="grow">
+<div class="t">Drawdown order</div>
+<div class="s">ISA first, £148,200 lifetime tax</div>
+</div>
+<span class="chev"></span>
+</a>
+</div>
+</div>
+
+<div class="stack">
+<h2 class="heading">This week</h2>
+<div class="list">
+<a class="row" data-go="wealth-1">
+<img class="thumb" src="https://images.unsplash.com/photo-1707157284454-553ef0a4ed0d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQ2Mzk3fDB8MXxzZWFyY2h8M3x8ZmluYW5jaWFsJTIwcGxhbm5pbmclMjBkZXNrfGVufDF8MHx8fDE3OTYyOTcwNzB8MA&ixlib=rb-4.1.0&q=80&w=1080" alt="A desk with a smartphone and financial charts">
+<div class="grow">
+<div class="num">£810,100</div>
+<div class="s">Up £2,140 this week, via 6 providers, updated 06:12</div>
+</div>
+<span class="chev"></span>
+</a>
+<a class="row" data-go="allowances">
+<div class="grow"><div class="t">Tax allowances</div><div class="s">112 days to 5 April</div></div>
+<span class="chev"></span>
+</a>
+<a class="row" data-go="advice-3">
+<div class="grow"><div class="t">Ask your coach</div><div class="s">Your question about salary sacrifice has a reply</div></div>
+<span class="chev"></span>
+</a>
+</div>
+</div>
+
+<div style="height:90px"></div>
+</div>
+<nav class="tabbar"><a class="tab on" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg><span>Home</span></a><a class="tab" data-go="wealth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Wealth</span></a><a class="tab" data-go="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Plan</span></a><a class="tab" data-go="allowances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Tax</span></a><a class="tab" data-go="advice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Coach</span></a></nav>
+</section>
+<section id="wealth-1" data-unit="wealth" data-frame="phone" class="screen" data-title="Live wealth">
+<div class="pad stack-lg">
+<div class="stack">
+<div class="row-x"><span class="live">Live</span><span class="small">Updated 06:12 from 6 providers</span></div>
+<h1 class="hero-title">Up £61,800 this tax year.</h1>
+<p class="lead">Your pots grew 8.2%. One of them is holding the rest back.</p>
+</div>
+
+<div class="grid-2">
+<div class="card deep stack-sm">
+<div class="small">Net worth</div>
+<div class="num">£1,204,000</div>
+<svg viewBox="0 0 100 28" width="100%" height="28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,24 15,22 30,20 45,21 60,15 75,11 100,4" fill="none" stroke="#1FC7B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="small">Includes home equity</div>
+</div>
+<div class="card stack-sm">
+<div class="small">Invested</div>
+<div class="num">£810,100</div>
+<svg viewBox="0 0 100 28" width="100%" height="28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,25 18,21 34,22 52,16 70,13 85,8 100,5" fill="none" stroke="#1FC7B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="small">ISAs and pensions</div>
+</div>
+<div class="card stack-sm">
+<div class="small">Growth this tax year</div>
+<div class="num">+£61,800</div>
+<svg viewBox="0 0 100 28" width="100%" height="28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,22 14,24 28,17 44,19 60,10 78,12 100,3" fill="none" stroke="#1FC7B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="small">+8.2% since 6 April</div>
+</div>
+<div class="card stack-sm">
+<div class="small">Savings rate</div>
+<div class="num">23%</div>
+<svg viewBox="0 0 100 28" width="100%" height="28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,18 20,20 38,14 56,16 74,12 100,10" fill="none" stroke="#1FC7B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="small">Of take-home pay</div>
+</div>
+<div class="card stack-sm">
+<div class="small">FI progress</div>
+<div class="num">54%</div>
+<svg viewBox="0 0 100 28" width="100%" height="28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,25 22,23 40,19 58,17 78,12 100,8" fill="none" stroke="#1FC7B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="small">Of £1,512,000</div>
+</div>
+<div class="card stack-sm">
+<div class="small">Cost of investing</div>
+<div class="num">0.41%</div>
+<svg viewBox="0 0 100 28" width="100%" height="28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,8 20,9 40,12 60,13 80,17 100,18" fill="none" stroke="#1FC7B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="small">Fund and platform fees</div>
+</div>
+</div>
+
+<div class="stack">
+<div class="between row-x"><span class="heading">Your pots</span><span class="small">Growth this tax year</span></div>
+<div class="list">
+<div class="row">
+<i class="mark" data-l="AJ"></i>
+<div class="grow"><div class="t">AJ Bell SIPP</div><div class="s">Tom, via AJ Bell, updated 06:12</div></div>
+<div><div class="num">£312,400</div><div class="small">+10.1%</div></div>
+</div>
+<div class="row">
+<i class="mark" data-l="VG"></i>
+<div class="grow"><div class="t">Vanguard UK ISA</div><div class="s">Tom, via Vanguard UK, updated 06:12</div></div>
+<div><div class="num">£148,900</div><div class="small">+9.6%</div></div>
+</div>
+<div class="row">
+<i class="mark" data-l="HL"></i>
+<div class="grow"><div class="t">HL ISA</div><div class="s">Sarah, via Hargreaves Lansdown, updated 06:12</div></div>
+<div><div class="num">£96,300</div><div class="small">+8.8%</div></div>
+</div>
+<div class="row">
+<i class="mark" data-l="AV"></i>
+<div class="grow"><div class="t">Aviva workplace pension</div><div class="s">Sarah, via Aviva, updated 06:12</div></div>
+<div><div class="num">£188,700</div><div class="small">+7.4%</div></div>
+</div>
+<div class="row">
+<i class="mark" data-l="NE"></i>
+<div class="grow"><div class="t">Nest, old employer</div><div class="s">Tom, via Nest, updated 06:12</div></div>
+<div><div class="num">£41,200</div><div class="small">+6.9%</div></div>
+</div>
+<a class="row" data-go="wealth-2">
+<i class="mark" data-l="SW"></i>
+<div class="grow"><div class="t">Scottish Widows pension</div><div class="s row-x"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="#F2766B"/></svg><span>Lagging, via Scottish Widows, updated 06:12</span></div></div>
+<div><div class="num">£22,600</div><div class="small">+3.1%</div></div>
+<span class="chev"></span>
+</a>
+</div>
+</div>
+</div>
+<nav class="tabbar"><a class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg><span>Home</span></a><a class="tab on" data-go="wealth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Wealth</span></a><a class="tab" data-go="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Plan</span></a><a class="tab" data-go="allowances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Tax</span></a><a class="tab" data-go="advice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Coach</span></a></nav>
+</section>
+
+<section id="wealth-2" data-unit="wealth" data-frame="phone" class="screen" data-title="Scottish Widows">
+<div class="bar"><a class="back" data-go="wealth-1" aria-label="Back"></a><span class="label">Scottish Widows</span><span style="width:44px"></span></div>
+<div class="pad stack-lg">
+<div class="stack">
+<h1 class="title">This pot is 6.3 points behind the rest.</h1>
+<p class="lead">It grew 3.1% this year, against 9.4% across your other five pots. The 0.95% charge is part of why.</p>
+</div>
+
+<div class="card stack">
+<div class="between row-x"><span class="label">Five years, indexed to 100</span><span class="small">Updated 06:12</span></div>
+<svg viewBox="0 0 320 190" width="100%" height="190" aria-label="Scottish Widows against the household average over five years">
+<line x1="0" y1="180" x2="320" y2="180" stroke="#2A3335" stroke-width="1"/>
+<line x1="0" y1="120" x2="320" y2="120" stroke="#2A3335" stroke-width="1"/>
+<line x1="0" y1="60" x2="320" y2="60" stroke="#2A3335" stroke-width="1"/>
+<polyline points="0,150 64,134 128,116 192,90 256,60 320,26" fill="none" stroke="#1FC7B1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="0,150 64,145 128,136 192,130 256,122 320,114" fill="none" stroke="#F2766B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="320" cy="26" r="5" fill="#1FC7B1"/>
+<circle cx="320" cy="114" r="5" fill="#F2766B"/>
+</svg>
+<div class="between row-x"><span class="small">5 years ago</span><span class="small">Today</span></div>
+<div class="stack-sm">
+<span class="row-x"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="#1FC7B1"/></svg><span class="small">Household average, +9.4% this year</span></span>
+<span class="row-x"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="#F2766B"/></svg><span class="small">Scottish Widows, +3.1% this year</span></span>
+</div>
+</div>
+
+<div class="list">
+<div class="row"><div class="grow"><div class="t">Value today</div><div class="s">Sarah's old pension, via Scottish Widows</div></div><span class="num">£22,600</span></div>
+<div class="row"><div class="grow"><div class="t">Growth this year</div><div class="s">Rest of the household: 9.4%</div></div><span class="num">+3.1%</span></div>
+<div class="row"><div class="grow"><div class="t">Annual charge</div><div class="s">Household total cost of investing: 0.41%</div></div><span class="num">0.95%</span></div>
+</div>
+
+<div class="tint card stack">
+<span class="heading">What could improve</span>
+<p class="mid">Consolidate it into the AJ Bell SIPP. One pot, lower fees and one balance to watch. Clearing projects about £31,000 more by 57.</p>
+</div>
+
+<div class="stack">
+<a class="pill" data-go="planner"><span>Plan the transfer</span><span class="disc"></span></a>
+<a class="quiet" data-go="advice">Ask your coach</a>
+</div>
+</div>
+<nav class="tabbar"><a class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg><span>Home</span></a><a class="tab on" data-go="wealth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Wealth</span></a><a class="tab" data-go="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Plan</span></a><a class="tab" data-go="allowances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Tax</span></a><a class="tab" data-go="advice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Coach</span></a></nav>
+</section>
+<section id="planner-1" data-unit="planner" data-frame="phone" class="screen" data-title="Planner: Details">
+<div class="pad stack-lg">
+<div class="stack">
+<div class="seg"><a class="on" data-go="planner-1">Details</a><a data-go="planner-2">Timeline</a><a data-go="planner-3">Plan</a></div>
+<h1 class="title">Your base plan is set up for two.</h1>
+<p class="lead">Tom and Sarah, retiring at 65, plan to 100. Add what's missing and the timeline and plan update with it.</p>
+</div>
+
+<div class="stack-sm">
+<div class="between"><span class="heading">Family</span><span class="small">4 people</span></div>
+<div class="list">
+<div class="row"><span class="avatar initials">TB</span><div class="grow"><div class="t">Tom</div><div class="s">44, retires at 65 in the base plan</div></div></div>
+<div class="row"><span class="avatar initials">SB</span><div class="grow"><div class="t">Sarah</div><div class="s">42</div></div></div>
+<div class="row"><span class="avatar initials">EB</span><div class="grow"><div class="t">Ella</div><div class="s">12</div></div></div>
+<div class="row"><span class="avatar initials">SB</span><div class="grow"><div class="t">Sam</div><div class="s">9</div></div></div>
+</div>
+</div>
+
+<div class="stack-sm">
+<div class="between"><span class="heading">Incomes</span><span class="small">£160,000 a year</span></div>
+<div class="list">
+<div class="row"><div class="grow"><div class="t">Tom's salary</div><div class="s">Until 65</div></div><span class="num">£108,000</span></div>
+<div class="row"><div class="grow"><div class="t">Sarah's salary</div><div class="s">Until 65</div></div><span class="num">£52,000</span></div>
+<div class="row"><div class="grow"><div class="t">Two state pensions</div><div class="s">£230.25 a week each, from 67</div></div><span class="chev"></span></div>
+<a class="row" data-go="planner-1"><div class="grow"><div class="t">Add income</div></div><span class="chev"></span></a>
+</div>
+</div>
+
+<div class="stack-sm">
+<div class="between"><span class="heading">Expenditures</span><span class="small">£54,000 a year</span></div>
+<div class="list">
+<div class="row"><div class="grow"><div class="t">Household spending</div><div class="s">Every year, rising with inflation</div></div><span class="num">£54,000</span></div>
+<div class="row"><div class="grow"><div class="t">Mortgage</div><div class="s">Until Tom is 60</div></div><span class="chev"></span></div>
+<div class="row"><div class="grow"><div class="t">Ella's university</div><div class="s">3 years a year, linked to the timeline</div></div><span class="num">£9,000</span></div>
+<a class="row" data-go="planner-1"><div class="grow"><div class="t">Add expense</div></div><span class="chev"></span></a>
+<a class="row" data-go="planner-2"><div class="grow"><div class="t">Add goal</div><div class="s">Link it to an event on the timeline</div></div><span class="chev"></span></a>
+</div>
+</div>
+
+<div class="stack-sm">
+<div class="between"><span class="heading">Assets</span><span class="small">Live from 6 providers</span></div>
+<div class="list">
+<div class="row"><i class="mark sm" data-l="AJ"></i><div class="grow"><div class="t">Tom's SIPP</div><div class="s">via AJ Bell, updated 06:12</div></div><span class="num">£312,400</span></div>
+<div class="row"><i class="mark sm" data-l="VG"></i><div class="grow"><div class="t">Tom's Stocks and Shares ISA</div><div class="s">via Vanguard UK, updated 06:12</div></div><span class="num">£148,900</span></div>
+<div class="row"><i class="mark sm" data-l="N"></i><div class="grow"><div class="t">Tom's old workplace pension</div><div class="s">via Nest, updated 06:12</div></div><span class="num">£41,200</span></div>
+<div class="row"><i class="mark sm" data-l="HL"></i><div class="grow"><div class="t">Sarah's ISA</div><div class="s">via Hargreaves Lansdown, updated 06:12</div></div><span class="num">£96,300</span></div>
+<div class="row"><i class="mark sm" data-l="AV"></i><div class="grow"><div class="t">Sarah's workplace pension</div><div class="s">via Aviva, updated 06:12</div></div><span class="num">£188,700</span></div>
+<div class="row"><i class="mark sm" data-l="SW"></i><div class="grow"><div class="t">Sarah's old pension</div><div class="s">via Scottish Widows, updated 06:12</div></div><span class="num">£22,600</span></div>
+<div class="row"><div class="grow"><div class="t">The home</div><div class="s">Entered by you</div></div><span class="num">[HOME VALUE]</span></div>
+<div class="row"><div class="grow"><div class="t">Cash</div><div class="s">Emergency fund, 5 months</div></div><span class="num">£24,000</span></div>
+<a class="row" data-go="planner-1"><div class="grow"><div class="t">Add asset</div></div><span class="chev"></span></a>
+</div>
+</div>
+
+<div class="stack">
+<a class="pill" data-go="planner-2"><span>See the timeline</span><span class="disc"></span></a>
+<a class="link" data-go="account">Change assumptions in Account</a>
+</div>
+</div>
+<nav class="tabbar"><a class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg><span>Home</span></a><a class="tab" data-go="wealth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Wealth</span></a><a class="tab on" data-go="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Plan</span></a><a class="tab" data-go="allowances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Tax</span></a><a class="tab" data-go="advice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Coach</span></a></nav>
+</section>
+
+<section id="planner-2" data-unit="planner" data-frame="phone" class="screen" data-title="Planner: Timeline">
+<div class="pad stack-lg">
+<div class="stack">
+<div class="seg"><a data-go="planner-1">Details</a><a class="on" data-go="planner-2">Timeline</a><a data-go="planner-3">Plan</a></div>
+<h1 class="title">Your next big event is Ella starting university in 6 years.</h1>
+<p class="lead">Slide along from today to 100. Tap an event to see what's linked to it.</p>
+</div>
+
+<div class="card stack">
+<div class="between"><span class="label">Tom, 44 now</span><span class="small">ONS expects 86</span></div>
+<div class="track"><span style="width:75%"></span></div>
+<div class="between"><span class="label">Sarah, 42 now</span><span class="small">ONS expects 89</span></div>
+<div class="track"><span style="width:81%"></span></div>
+<span class="small">Bars run to ONS life expectancy, out of a plan that goes to 100. Source: ONS tables.</span>
+</div>
+
+<div class="stack-sm">
+<span class="heading">Events along the way</span>
+<div class="scroll-x">
+<a class="card stack-sm" data-go="planner-2"><span class="num">50</span><div class="t">Ella starts university</div><div class="s">Tom is 50. £9,000 a year for 3 years</div></a>
+<a class="card stack-sm" data-go="planner-2"><span class="num">52</span><div class="t">New car</div><div class="s">Every 8 years, £25,000</div></a>
+<a class="card stack-sm" data-go="planner-2"><span class="num">60</span><div class="t">Mortgage ends</div><div class="s">Spending falls from here</div></a>
+<a class="card stack-sm" data-go="planner-2"><span class="num">65</span><div class="t">Tom retires</div><div class="s">Base plan</div></a>
+<a class="card stack-sm" data-go="planner-2"><span class="num">67</span><div class="t">State pension starts</div><div class="s">£230.25 a week each</div></a>
+<div class="card stack-sm"><span class="num">86</span><div class="t">Tom's life expectancy</div><div class="s">ONS tables</div></div>
+<div class="card stack-sm"><span class="num">89</span><div class="t">Sarah's life expectancy</div><div class="s">ONS tables</div></div>
+</div>
+</div>
+
+<div class="stack-sm">
+<span class="heading">Linked to Ella's university</span>
+<div class="list">
+<div class="row"><div class="grow"><div class="t">University fees</div><div class="s">Expense, 3 years from Tom's age 50</div></div><span class="num">£9,000</span></div>
+<div class="row"><div class="grow"><div class="t">Paid from household cash flow</div><div class="s">Income stays on until 65</div></div><span class="chev"></span></div>
+<a class="row" data-go="planner-2"><div class="grow"><div class="t">Link another goal</div></div><span class="chev"></span></a>
+</div>
+</div>
+
+<div class="note">A what-if makes a new set of these three pages and leaves this one alone.</div>
+
+<div class="stack">
+<a class="pill" data-go="planner-3"><span>See the plan</span><span class="disc"></span></a>
+<a class="quiet" data-go="stress-tests-1">Try a what-if</a>
+</div>
+</div>
+<nav class="tabbar"><a class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg><span>Home</span></a><a class="tab" data-go="wealth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Wealth</span></a><a class="tab on" data-go="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Plan</span></a><a class="tab" data-go="allowances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Tax</span></a><a class="tab" data-go="advice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Coach</span></a></nav>
+</section>
+
+<section id="planner-3" data-unit="planner" data-frame="phone" class="screen" data-title="Planner: Plan">
+<div class="pad stack-lg">
+<div class="stack">
+<div class="seg"><a data-go="planner-1">Details</a><a data-go="planner-2">Timeline</a><a class="on" data-go="planner-3">Plan</a></div>
+<h1 class="title">Your money lasts to 100 in 91% of cases.</h1>
+<p class="lead">That's the base plan: two of you, retiring at 65. No shortfall years show, so the next step is to test a harder case.</p>
+</div>
+
+<div class="card stack">
+<div class="between"><span class="label">Yearly cashflow, Tom 44 to 100</span><span class="live">Base plan</span></div>
+<span class="small">Income above the line</span>
+<div class="bars">
+<span style="height:70%"></span><span style="height:72%"></span><span style="height:74%"></span><span style="height:76%"></span><span style="height:78%"></span><span style="height:80%"></span><span style="height:80%"></span><span style="height:82%"></span><span style="height:84%"></span><span style="height:60%"></span><span style="height:58%" class="now"></span><span style="height:56%"></span><span style="height:54%"></span><span style="height:52%"></span>
+</div>
+<span class="small">Spending below the line</span>
+<div class="bars">
+<span style="height:40%"></span><span style="height:40%"></span><span style="height:46%"></span><span style="height:46%"></span><span style="height:44%"></span><span style="height:44%"></span><span style="height:34%"></span><span style="height:34%"></span><span style="height:34%"></span><span style="height:36%"></span><span style="height:36%"></span><span style="height:34%"></span><span style="height:34%"></span><span style="height:34%"></span>
+</div>
+<div class="between"><span class="small">44</span><span class="small">65</span><span class="small">86</span><span class="small">100</span></div>
+<span class="small">Shortfall years would show in red. None in the base plan.</span>
+</div>
+
+<div class="stack-sm">
+<span class="heading">Invested pots to age 100</span>
+<div class="card stack">
+<div class="bars">
+<span style="height:30%"></span><span style="height:38%"></span><span style="height:48%"></span><span style="height:60%"></span><span style="height:74%"></span><span style="height:88%"></span><span style="height:100%" class="now"></span><span style="height:94%"></span><span style="height:84%"></span><span style="height:70%"></span><span style="height:54%"></span><span style="height:40%"></span>
+</div>
+<div class="between"><span class="small">Today: £810,100</span><span class="small">Growth 4.5%, inflation 2.5%</span></div>
+</div>
+<div class="list">
+<div class="row"><i class="mark sm" data-l="AJ"></i><div class="grow"><div class="t">AJ Bell SIPP</div><div class="track"><span style="width:38%"></span></div></div><span class="num">£312,400</span></div>
+<div class="row"><i class="mark sm" data-l="AV"></i><div class="grow"><div class="t">Aviva workplace pension</div><div class="track"><span style="width:23%"></span></div></div><span class="num">£188,700</span></div>
+<div class="row"><i class="mark sm" data-l="VG"></i><div class="grow"><div class="t">Vanguard UK ISA</div><div class="track"><span style="width:18%"></span></div></div><span class="num">£148,900</span></div>
+<div class="row"><i class="mark sm" data-l="HL"></i><div class="grow"><div class="t">HL ISA</div><div class="track"><span style="width:12%"></span></div></div><span class="num">£96,300</span></div>
+<div class="row"><i class="mark sm" data-l="N"></i><div class="grow"><div class="t">Nest pension</div><div class="track"><span style="width:5%"></span></div></div><span class="num">£41,200</span></div>
+<div class="row"><i class="mark sm" data-l="SW"></i><div class="grow"><div class="t">Scottish Widows pension</div><div class="track"><span style="width:3%"></span></div></div><span class="num">£22,600</span></div>
+</div>
+<span class="small">Bars show each pot's share of today's £810,100, via 6 providers, updated 06:12. Values at 100 are in today's money.</span>
+</div>
+
+<div class="card deep stack-sm">
+<span class="small">Plan success rate</span>
+<span class="big-num">91%</span>
+<div class="s">The money lasts to 100. Tom's ONS life expectancy is 86, Sarah's 89.</div>
+</div>
+
+<div class="stack">
+<a class="pill" data-go="stress-tests-1"><span>Try a what-if</span><span class="disc"></span></a>
+<a class="quiet" data-go="drawdown-1">Plan the drawdown order</a>
+<a class="link" data-go="account">Edit assumptions</a>
+</div>
+</div>
+<nav class="tabbar"><a class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg><span>Home</span></a><a class="tab" data-go="wealth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Wealth</span></a><a class="tab on" data-go="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Plan</span></a><a class="tab" data-go="allowances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Tax</span></a><a class="tab" data-go="advice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Coach</span></a></nav>
+</section>
+<section id="stress-tests-1" data-unit="stress-tests" data-frame="phone" class="screen" data-title="What to test">
+<div class="bar"><a class="back" data-go="planner" aria-label="Back"></a><span class="label">What-ifs</span><span style="width:44px"></span></div>
+<div class="pad stack-lg">
+<div class="stack">
+<h1 class="title">What do you want to test?</h1>
+<p class="lead">Pick one or two. We'll run them against your base plan and show you the gap, year by year.</p>
+</div>
+<div class="chips" data-pick="many">
+<span class="chip on">Retire at 57</span>
+<span class="chip on">Market crash of 30% in year one</span>
+<span class="chip">Career break</span>
+<span class="chip">Move house</span>
+<span class="chip">Sarah retires at 60</span>
+<span class="chip">Spend £4,000 less</span>
+</div>
+<div class="tint card stack-sm">
+<div class="heading">This creates a new Details, Timeline and Plan</div>
+<p class="mid">Your base plan stays as it is. The what-if is its own copy, so you can change it freely and compare the two.</p>
+</div>
+<div class="stack-sm">
+<a class="pill" data-go="stress-tests-2"><span>Create what-if</span><span class="disc"></span></a>
+<a class="link" data-go="pro">What-ifs and stress tests come with Pro</a>
+</div>
+</div>
+<nav class="tabbar"><a class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg><span>Home</span></a><a class="tab" data-go="wealth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Wealth</span></a><a class="tab on" data-go="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Plan</span></a><a class="tab" data-go="allowances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Tax</span></a><a class="tab" data-go="advice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Coach</span></a></nav>
+</section>
+
+<section id="stress-tests-2" data-unit="stress-tests" data-frame="phone" class="screen" data-title="What-if timeline">
+<div class="bar"><a class="back" data-go="stress-tests-1" aria-label="Back"></a><span class="label">What-if timeline</span><span style="width:44px"></span></div>
+<div class="pad stack-lg">
+<div class="stack">
+<h1 class="title">Tom stops work 8 years sooner, just as markets fall.</h1>
+<p class="lead">Two things have moved from your base plan. They carry a Changed or New badge below.</p>
+</div>
+<div class="stack">
+<div class="stack-sm">
+<div class="row-x between"><span class="label">Tom</span><span class="small">Works to 57, plan runs to 100</span></div>
+<div class="track"><span style="width:23%"></span></div>
+</div>
+<div class="stack-sm">
+<div class="row-x between"><span class="label">Sarah</span><span class="small">Works to 60, plan runs to 100</span></div>
+<div class="track"><span style="width:31%"></span></div>
+</div>
+<div class="row-x between"><span class="small">Now</span><span class="small">Tom 57, crash year</span><span class="small">Age 100</span></div>
+</div>
+<div class="scroll-x">
+<div class="card stack-sm">
+<span class="live">Changed</span>
+<div class="heading">Tom retires</div>
+<div class="s">Age 57, 2038. Was 65 in the base plan.</div>
+</div>
+<div class="card stack-sm">
+<span class="live">New</span>
+<div class="heading">Market crash of 30%</div>
+<div class="s">Age 57, the first year of retirement.</div>
+</div>
+<div class="card stack-sm">
+<div class="heading">Ella starts university</div>
+<div class="s">Tom 50. £9,000 a year for 3 years.</div>
+</div>
+<div class="card stack-sm">
+<div class="heading">Mortgage ends</div>
+<div class="s">Tom 60.</div>
+</div>
+<div class="card stack-sm">
+<div class="heading">State pension starts</div>
+<div class="s">Tom 67. £230.25 a week each.</div>
+</div>
+<div class="card stack-sm">
+<div class="heading">ONS life expectancy</div>
+<div class="s">Tom 86, Sarah 89. Source: ONS.</div>
+</div>
+</div>
+<div class="stack-sm">
+<h2 class="heading">Linked to those events</h2>
+<div class="list">
+<div class="row">
+<div class="grow"><div class="t">Salary of £108,000 stops</div><div class="s">Tom retiring at 57</div></div>
+<span class="chip">Changed</span>
+</div>
+<div class="row">
+<div class="grow"><div class="t">ISAs pay first, 57 to 60</div><div class="s">Your drawdown order</div></div>
+<span class="chip">Changed</span>
+</div>
+<div class="row">
+<div class="grow"><div class="t">Pots fall 30% at 57</div><div class="s">Stress test, year one</div></div>
+<span class="chip">New</span>
+</div>
+<div class="row">
+<div class="grow"><div class="t">New car every 8 years, £25,000</div><div class="s">Same as the base plan</div></div>
+</div>
+</div>
+</div>
+<a class="pill" data-go="stress-tests-3"><span>See it side by side</span><span class="disc"></span></a>
+</div>
+<nav class="tabbar"><a class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg><span>Home</span></a><a class="tab" data-go="wealth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Wealth</span></a><a class="tab on" data-go="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Plan</span></a><a class="tab" data-go="allowances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Tax</span></a><a class="tab" data-go="advice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Coach</span></a></nav>
+</section>
+
+<section id="stress-tests-3" data-unit="stress-tests" data-frame="phone" class="screen" data-title="Base against what-if">
+<div class="bar"><a class="back" data-go="stress-tests-2" aria-label="Back"></a><span class="label">Side by side</span><span style="width:44px"></span></div>
+<div class="pad stack-lg">
+<div class="stack">
+<h1 class="title">Retiring at 57 holds until about 90.</h1>
+<p class="lead">After that the money runs short, for ten years, unless spending comes down.</p>
+</div>
+<div class="grid-2">
+<div class="card stack">
+<div class="label">Base plan</div>
+<div class="big-num">91%</div>
+<div class="small">chance the money lasts</div>
+<div class="bars" style="height:90px">
+<span style="height:50%"></span><span style="height:58%"></span><span style="height:64%"></span><span style="height:70%"></span><span style="height:76%"></span><span style="height:80%"></span><span style="height:74%"></span><span style="height:70%"></span><span style="height:66%"></span><span style="height:62%"></span><span style="height:58%"></span><span style="height:54%"></span>
+</div>
+<div class="small">Ages 44 to 100. Lasts to 100.</div>
+</div>
+<div class="card stack">
+<div class="label">Retire at 57</div>
+<div class="big-num">74%</div>
+<div class="small">chance the money lasts</div>
+<div class="bars" style="height:90px">
+<span style="height:50%"></span><span style="height:56%"></span><span style="height:60%"></span><span style="height:48%"></span><span style="height:44%"></span><span style="height:42%"></span><span style="height:40%"></span><span style="height:36%"></span><span style="height:32%"></span><span style="height:28%"></span><span class="needs" style="height:22%"></span><span class="needs" style="height:22%"></span>
+</div>
+<div class="small">Ages 44 to 100. Lasts to 90. Red is a shortfall.</div>
+</div>
+</div>
+<div class="list">
+<div class="row">
+<div class="grow"><div class="t">Shortfall years</div><div class="s">Tom's ages 91 to 100, in the what-if</div></div>
+<span class="chip needs">10 years</span>
+</div>
+<div class="row">
+<div class="grow"><div class="t">Spending cut that closes it</div><div class="s">From the what-if's start</div></div>
+<span class="num">£4,000 a year</span>
+</div>
+</div>
+<div class="note">Trim spending by £4,000 a year, or work one more year, and the gap closes.</div>
+<div class="stack">
+<a class="pill" data-go="home"><span>Save what-if</span><span class="disc"></span></a>
+<a class="quiet" data-go="advice">Talk it through with your coach</a>
+</div>
+</div>
+<nav class="tabbar"><a class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg><span>Home</span></a><a class="tab" data-go="wealth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Wealth</span></a><a class="tab on" data-go="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Plan</span></a><a class="tab" data-go="allowances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Tax</span></a><a class="tab" data-go="advice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Coach</span></a></nav>
+</section>
+<section id="drawdown-1" data-unit="drawdown" data-frame="phone" class="screen" data-title="Which pot pays first?">
+<div class="bar"><a class="back" data-go="planner-3" aria-label="Back"></a><span class="label">Drawdown order</span><span style="width:44px"></span></div>
+<div class="pad stack-lg">
+<div class="stack">
+<h1 class="title">Which pot pays first?</h1>
+<p class="lead">Your ISAs carry you from 57 to 60, then the SIPP takes over. Drag a card to try another order.</p>
+</div>
+
+<div class="stack">
+<div class="card tint">
+<div class="row-x between">
+<span class="row-x">
+<span class="mid">⋮⋮</span>
+<span class="grow"><span class="label">1. ISAs</span><br><span class="small">Vanguard UK and HL, £245,200 together. No tax on what you take.</span></span>
+</span>
+<span class="chip">57 to 60</span>
+</div>
+</div>
+
+<div class="card tint">
+<div class="row-x between">
+<span class="row-x">
+<span class="mid">⋮⋮</span>
+<span class="grow"><span class="label">2. AJ Bell SIPP</span><br><span class="small">Taken as UFPLS: 25% tax-free, 75% taxed. £312,400 today.</span></span>
+</span>
+<span class="chip">From 60</span>
+</div>
+</div>
+
+<div class="card tint">
+<div class="row-x between">
+<span class="row-x">
+<span class="mid">⋮⋮</span>
+<span class="grow"><span class="label">3. Aviva and Nest</span><br><span class="small">Workplace pensions, £229,900 together. Drawn after the SIPP.</span></span>
+</span>
+<span class="chip">After the SIPP</span>
+</div>
+</div>
+
+<div class="card tint">
+<div class="row-x between">
+<span class="row-x">
+<span class="mid">⋮⋮</span>
+<span class="grow"><span class="label">4. State pension</span><br><span class="small">£230.25 a week each, for Tom and Sarah.</span></span>
+</span>
+<span class="chip">From 67</span>
+</div>
+</div>
+</div>
+
+<div class="note">
+<div class="t">Mind the MPAA</div>
+<div class="s">£10,000 limit on new pension saving once you take taxable income.</div>
+</div>
+
+<div class="stack">
+<a class="pill" data-go="drawdown-2"><span>See the tax this creates</span><span class="disc"></span></a>
+<a class="quiet" data-go="planner-3">Back to the plan</a>
+</div>
+<div style="height:90px"></div>
+</div>
+<nav class="tabbar"><a class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg><span>Home</span></a><a class="tab" data-go="wealth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Wealth</span></a><a class="tab on" data-go="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Plan</span></a><a class="tab" data-go="allowances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Tax</span></a><a class="tab" data-go="advice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Coach</span></a></nav>
+</section>
+
+<section id="drawdown-2" data-unit="drawdown" data-frame="phone" class="screen" data-title="Tax by year">
+<div class="bar"><a class="back" data-go="drawdown-1" aria-label="Back"></a><span class="label">Your order</span><span style="width:44px"></span></div>
+<div class="pad stack-lg">
+<div class="stack">
+<h1 class="title">This order pays £28,700 less tax over your lives.</h1>
+<p class="lead">ISAs first, then the SIPP, then the state pension keeps your income tax low for longer.</p>
+</div>
+
+<div class="card deep">
+<div class="stack-sm">
+<span class="small">Lifetime tax, ages 57 to 100</span>
+<span class="big-num">£148,200</span>
+<span class="small">Against £176,900 drawing pensions first</span>
+</div>
+</div>
+
+<div class="card stack">
+<div class="between row-x">
+<span class="label">Tax paid each year</span>
+<span class="small">Ages 57 to 100</span>
+</div>
+<div class="bars">
+<span style="height:4%"></span>
+<span style="height:6%"></span>
+<span style="height:28%"></span>
+<span style="height:48%"></span>
+<span style="height:50%"></span>
+<span style="height:52%"></span>
+<span style="height:64%"></span>
+<span style="height:66%"></span>
+<span style="height:68%" class="now"></span>
+<span style="height:70%"></span>
+<span style="height:70%"></span>
+<span style="height:68%"></span>
+<span style="height:64%"></span>
+<span style="height:62%"></span>
+<span style="height:60%"></span>
+<span style="height:58%"></span>
+<span style="height:56%"></span>
+<span style="height:54%"></span>
+<span style="height:52%"></span>
+<span style="height:50%"></span>
+<span style="height:48%"></span>
+<span style="height:46%"></span>
+</div>
+<div class="between row-x">
+<span class="small">57</span>
+<span class="small">67, state pension starts</span>
+<span class="small">100</span>
+</div>
+</div>
+
+<div class="list">
+<div class="row">
+<div class="grow"><div class="t">ISAs, SIPP, then state pension</div><div class="s">Your order, £28,700 lower</div></div>
+<span class="num">£148,200</span>
+</div>
+<div class="row">
+<div class="grow"><div class="t">Pensions first</div><div class="s">Same pots, drawn the other way round</div></div>
+<span class="num">£176,900</span>
+</div>
+</div>
+
+<div class="note">
+<div class="t">A change to watch</div>
+<div class="s">Unused pensions count for inheritance tax from April 2027.</div>
+</div>
+
+<div class="stack">
+<a class="pill" data-go="home"><span>Save this order</span><span class="disc"></span></a>
+<a class="quiet" data-go="drawdown-1">Change the order</a>
+</div>
+<div style="height:90px"></div>
+</div>
+<nav class="tabbar"><a class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg><span>Home</span></a><a class="tab" data-go="wealth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Wealth</span></a><a class="tab on" data-go="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Plan</span></a><a class="tab" data-go="allowances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Tax</span></a><a class="tab" data-go="advice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Coach</span></a></nav>
+</section>
+<section id="allowances" data-unit="allowances" data-frame="phone" class="screen" data-title="Tax allowances">
+<div class="pad stack-lg">
+<div class="stack">
+<div class="hero-title">112 days to 5 April. £6,000 of Tom's ISA is still free.</div>
+<p class="lead">Use it before the tax year ends and it grows with no tax on it, ever. Sarah has already used all of hers.</p>
+</div>
+
+<div class="seg" data-pick="one">
+<span class="on">Tom</span>
+<span>Sarah</span>
+</div>
+
+<div class="list">
+<div class="row">
+<div class="grow stack-sm">
+<div class="row-x between"><div class="t">ISA allowance</div><span class="num">£6,000 free</span></div>
+<div class="track"><span style="width:70%"></span></div>
+<div class="s">Tom: £14,000 of £20,000 used</div>
+<div class="track"><span style="width:100%"></span></div>
+<div class="s">Sarah: £20,000 of £20,000 used</div>
+</div>
+</div>
+
+<div class="row">
+<div class="grow stack-sm">
+<div class="row-x between"><div class="t">Pension annual allowance</div><span class="num">£22,800</span></div>
+<div class="track"><span style="width:38%"></span></div>
+<div class="s">Tom: £22,800 of £60,000 used. Another £71,000 carries forward from the last three years.</div>
+</div>
+</div>
+
+<div class="row">
+<div class="grow stack-sm">
+<div class="row-x between"><div class="t">Capital gains exemption</div><span class="num">£0</span></div>
+<div class="track"><span style="width:0%"></span></div>
+<div class="s">£0 of £3,000 used. A Bed and ISA would use it.</div>
+<div class="chips"><span class="chip">Bed and ISA £3,000</span></div>
+</div>
+</div>
+
+<div class="row">
+<div class="grow stack-sm">
+<div class="row-x between"><div class="t">Dividend allowance</div><span class="num">£500</span></div>
+<div class="s">Tom's dividends are £1,200 this year, so £700 is taxed.</div>
+</div>
+</div>
+</div>
+
+<a class="card tint stack-sm" data-go="tax-position">
+<div class="row-x between">
+<div class="heading">Tom's £108,000 is in the trap</div>
+<span class="chev"></span>
+</div>
+<p class="mid">Between £100,000 and £125,140 your personal allowance is lost, so each extra pound is taxed at 60%. Sacrificing £8,000 into your pension brings you back under.</p>
+</a>
+
+<div class="note">Sarah's £52,000 is well clear of the trap, and her ISA is full. Her next step is her pension.</div>
+</div>
+<nav class="tabbar"><a class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg><span>Home</span></a><a class="tab" data-go="wealth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Wealth</span></a><a class="tab" data-go="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Plan</span></a><a class="tab on" data-go="allowances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Tax</span></a><a class="tab" data-go="advice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Coach</span></a></nav>
+</section>
+<section id="tax-position-1" data-unit="tax-position" data-frame="phone" class="screen" data-title="Your income in detail">
+  <div class="bar"><a class="back" data-go="allowances" aria-label="Back"></a><span class="label">Tax position</span><span style="width:44px"></span></div>
+  <div class="pad stack-lg">
+    <div class="stack">
+      <h1 class="title">Your income in detail</h1>
+      <p class="lead">Tom, put in what you earn this tax year and we'll work out your exact 2025/26 tax. Tap any row to change it.</p>
+    </div>
+    <div class="list card">
+      <div class="row">
+        <div class="grow"><div class="t">Salary</div><div class="s">Before tax, per year</div></div>
+        <span class="num">£108,000</span><span class="chev"></span>
+      </div>
+      <div class="row">
+        <div class="grow"><div class="t">Bonus</div><div class="s">One-off, before tax</div></div>
+        <span class="num">£0</span><span class="chev"></span>
+      </div>
+      <div class="row">
+        <div class="grow"><div class="t">Salary sacrifice</div><div class="s">Paid into your pension before tax</div></div>
+        <span class="num">£0</span><span class="chev"></span>
+      </div>
+      <div class="row">
+        <div class="grow"><div class="t">Dividends</div><div class="s">£500 allowance, the rest is taxed</div></div>
+        <span class="num">£1,200</span><span class="chev"></span>
+      </div>
+      <div class="row">
+        <div class="grow"><div class="t">Savings interest</div><div class="s">Outside your ISAs</div></div>
+        <span class="num">£900</span><span class="chev"></span>
+      </div>
+      <div class="row">
+        <div class="grow"><div class="t">Rental</div><div class="s">Profit after costs</div></div>
+        <span class="num">£0</span><span class="chev"></span>
+      </div>
+      <div class="row">
+        <div class="grow"><div class="t">Pension contributions</div><div class="s">Yours and your employer's, this year</div></div>
+        <span class="num">£22,800</span><span class="chev"></span>
+      </div>
+    </div>
+    <p class="small">Your salary sits in the 60% trap between £100,000 and £125,140. The next page shows what that costs you.</p>
+    <a class="pill" data-go="tax-position-2"><span>Work out my tax</span><span class="disc"></span></a>
+  </div>
+  <nav class="tabbar"><a class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg><span>Home</span></a><a class="tab" data-go="wealth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Wealth</span></a><a class="tab" data-go="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Plan</span></a><a class="tab on" data-go="allowances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Tax</span></a><a class="tab" data-go="advice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Coach</span></a></nav>
+</section>
+
+<section id="tax-position-2" data-unit="tax-position" data-frame="phone" class="screen" data-title="Your tax result">
+  <div class="bar"><a class="back" data-go="tax-position-1" aria-label="Back"></a><span class="label">Tax position</span><span style="width:44px"></span></div>
+  <div class="pad stack-lg">
+    <div class="stack">
+      <h1 class="title">£8,000 of your salary is taxed at about 60%</h1>
+      <p class="lead">Here is your exact 2025/26 tax, Tom. Sacrificing £8,000 into your pension steps you out of the trap.</p>
+    </div>
+
+    <div class="card stack center">
+      <span class="small">Tom's tax, 2025/26</span>
+      <span class="big-num">£33,432</span>
+    </div>
+
+    <div class="list card">
+      <div class="row">
+        <div class="grow"><div class="t">Income tax</div><div class="s">On salary and savings interest</div></div>
+        <span class="num">£28,046</span>
+      </div>
+      <div class="row">
+        <div class="grow"><div class="t">National Insurance</div><div class="s">On your salary</div></div>
+        <span class="num">£5,150</span>
+      </div>
+      <div class="row">
+        <div class="grow"><div class="t">Dividend tax</div><div class="s">On £700 above your allowance</div></div>
+        <span class="num">£236</span>
+      </div>
+    </div>
+
+    <div class="card stack">
+      <div class="between">
+        <span class="label">Where your income sits</span>
+        <span class="small">Your £108,000</span>
+      </div>
+      <div class="row-x" style="gap:2px">
+        <div class="track" style="width:67%"><span style="width:100%"></span></div>
+        <div class="needs" style="width:17%;height:10px;padding:0"></div>
+        <div class="track" style="width:16%"></div>
+      </div>
+      <div class="between">
+        <span class="small">£100,000</span>
+        <span class="small">£125,140</span>
+      </div>
+      <div class="row-x">
+        <span class="needs">60% trap</span>
+        <span class="small">Between £100,000 and £125,140 you lose your personal allowance, so each extra pound is taxed at about 60%.</span>
+      </div>
+    </div>
+
+    <div class="tint card stack">
+      <h2 class="heading">Sacrifice £8,000 into your pension</h2>
+      <p class="mid">Save about £4,800 and keep your full allowance.</p>
+      <a class="pill" data-go="planner"><span>Apply to plan</span><span class="disc"></span></a>
+    </div>
+
+    <div class="stack">
+      <a class="quiet" data-go="advice">Ask your coach about it</a>
+      <a class="link" data-go="allowances">Back to allowances</a>
+    </div>
+  </div>
+  <nav class="tabbar"><a class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg><span>Home</span></a><a class="tab" data-go="wealth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Wealth</span></a><a class="tab" data-go="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Plan</span></a><a class="tab on" data-go="allowances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Tax</span></a><a class="tab" data-go="advice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Coach</span></a></nav>
+</section>
+<section id="advice-1" data-unit="advice" data-frame="phone" class="screen" data-title="Your coach">
+<div class="pad stack-lg">
+<div class="photo-card">
+<img src="https://images.unsplash.com/photo-1628348068343-c6a848d2b6dd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQ2Mzk3fDB8MXxzZWFyY2h8MXx8ZmluYW5jaWFsJTIwcGxhbm5pbmclMjBkZXNrfGVufDF8MHx8fDE3OTYyOTcwNzB8MA&ixlib=rb-4.1.0&q=80&w=1080" alt="A financial planner in a black jacket holding a white tablet">
+<div class="in">
+<div class="heading">Your coach, a financial planner</div>
+<span class="credit">Photo by Towfiqu barbhuiya on Unsplash</span>
+</div>
+</div>
+<div class="stack">
+<h1 class="title">What would you like help with?</h1>
+<p class="lead">Once you share your plan, your coach can see your numbers, so you don't have to explain them twice.</p>
+</div>
+<div class="stack" data-pick="one">
+<div class="choice on">
+<div class="grow">
+<div class="t">Ask a question</div>
+<div class="s">A written answer, usually by the next morning</div>
+</div>
+<span class="chip">Included with Pro</span>
+</div>
+<div class="choice">
+<div class="grow">
+<div class="t">Book flat-fee advice</div>
+<div class="s">A 45-minute video session for [flat fee]</div>
+</div>
+</div>
+</div>
+<div class="stack">
+<div class="field">
+<span>Your question</span>
+<div class="input">Should I use salary sacrifice or carry forward first to get under £100k?</div>
+</div>
+<div class="list">
+<div class="row">
+<div class="grow">
+<div class="t">Plan attached</div>
+<div class="s">Base plan and 'Retire at 57' what-if</div>
+</div>
+<span class="chip">Shared</span>
+</div>
+</div>
+</div>
+<div class="stack">
+<a class="pill" data-go="advice-2"><span>Send and pick a time</span><span class="disc"></span></a>
+<a class="link center" data-go="advice-3">Just send the question</a>
+</div>
+</div>
+<nav class="tabbar"><a class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg><span>Home</span></a><a class="tab" data-go="wealth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Wealth</span></a><a class="tab" data-go="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Plan</span></a><a class="tab" data-go="allowances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Tax</span></a><a class="tab on" data-go="advice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Coach</span></a></nav>
+</section>
+
+<section id="advice-2" data-unit="advice" data-frame="phone" class="screen" data-title="Book a session">
+<div class="bar"><a class="back" data-go="advice-1" aria-label="Back"></a><span class="label">Flat-fee advice</span><span style="width:44px"></span></div>
+<div class="pad stack-lg">
+<div class="stack">
+<h1 class="title">Pick a time for your 45 minutes.</h1>
+<p class="lead">A video session with your coach. Thursday morning is open, right after your salary sacrifice question.</p>
+</div>
+<div class="stack-sm">
+<span class="label">Day</span>
+<div class="chips" data-pick="one">
+<span class="chip">Mon</span>
+<span class="chip">Tue</span>
+<span class="chip">Wed</span>
+<span class="chip on">Thu</span>
+<span class="chip">Fri</span>
+<span class="chip">Sat</span>
+</div>
+</div>
+<div class="stack-sm">
+<span class="label">Thursday times</span>
+<div class="grid-3" data-pick="one">
+<span class="chip">09:00</span>
+<span class="chip on">10:00</span>
+<span class="chip">11:30</span>
+<span class="chip">14:00</span>
+<span class="chip">15:30</span>
+<span class="chip">17:00</span>
+</div>
+</div>
+<div class="list">
+<div class="row">
+<div class="grow">
+<div class="t">Flat fee</div>
+<div class="s">One payment, no ongoing charge</div>
+</div>
+<span class="num">[flat fee]</span>
+</div>
+</div>
+<div class="note">Your coach will see the plan you share: your base plan, the 'Retire at 57' what-if and your tax position. You choose what goes across.</div>
+<a class="pill" data-go="advice-3"><span>Book Thursday 10:00</span><span class="disc"></span></a>
+</div>
+<nav class="tabbar"><a class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg><span>Home</span></a><a class="tab" data-go="wealth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Wealth</span></a><a class="tab" data-go="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Plan</span></a><a class="tab" data-go="allowances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Tax</span></a><a class="tab on" data-go="advice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Coach</span></a></nav>
+</section>
+
+<section id="advice-3" data-unit="advice" data-frame="phone" class="screen" data-title="Your thread">
+<div class="bar"><a class="back" data-go="advice-2" aria-label="Back"></a><span class="label">Your coach</span><span style="width:44px"></span></div>
+<div class="pad stack-lg">
+<div class="stack">
+<h1 class="title">Your coach replied this morning.</h1>
+<p class="lead">Salary sacrifice first. Your session is booked to go deeper.</p>
+</div>
+<div class="stack">
+<div class="bubble me">Should I use salary sacrifice or carry forward first to get under £100k?</div>
+<span class="small">You, yesterday evening, with your plan attached</span>
+<div class="tint stack-sm">
+<span class="label">Your coach</span>
+<p>Salary sacrifice first: it brings you under £100,000 and saves NI. Keep carry forward for a bonus year. Happy to go deeper on Thursday.</p>
+<span class="small">Next morning</span>
+</div>
+</div>
+<div class="deep card stack-sm">
+<span class="heading">Booked: Thu 10:00</span>
+<p>45-minute video session with your coach. Flat fee [flat fee].</p>
+</div>
+<div class="stack">
+<a class="pill" data-go="home"><span>Back to Home</span><span class="disc"></span></a>
+<a class="link center" data-go="pro">See what Pro includes</a>
+</div>
+</div>
+<nav class="tabbar"><a class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg><span>Home</span></a><a class="tab" data-go="wealth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Wealth</span></a><a class="tab" data-go="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Plan</span></a><a class="tab" data-go="allowances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Tax</span></a><a class="tab on" data-go="advice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Coach</span></a></nav>
+</section>
+<section id="pro" data-unit="pro" data-frame="phone" class="screen" data-title="Clearing Pro">
+  <div class="bar">
+    <a class="back" data-go="home" aria-label="Back"></a>
+    <span class="label">Clearing Pro</span>
+    <span style="width:44px"></span>
+  </div>
+  <div class="pad stack-lg">
+    <div class="stack center">
+      <h1 class="hero-title">Model every year ahead, live</h1>
+      <p class="lead">Your live balances feed a plan to age 100 that you can stress, change and compare.</p>
+    </div>
+
+    <div class="list">
+      <div class="choice on">
+        <div class="grow"><div class="t">What-ifs and stress tests</div><div class="s">Retire at 57, a 30% crash, a career break</div></div>
+      </div>
+      <div class="choice on">
+        <div class="grow"><div class="t">Drawdown order planner</div><div class="s">Which pot pays first, and the tax it costs</div></div>
+      </div>
+      <div class="choice on">
+        <div class="grow"><div class="t">Exact tax position</div><div class="s">Your income in detail, with the 60% trap marked</div></div>
+      </div>
+      <div class="choice on">
+        <div class="grow"><div class="t">Live sync with your providers</div><div class="s">Vanguard UK, AJ Bell, HL, Nest and more</div></div>
+      </div>
+      <div class="choice on">
+        <div class="grow"><div class="t">Questions to your coach</div><div class="s">Answers in the same thread</div></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="seg">
+        <span class="on">Monthly [monthly price]</span>
+        <span>Yearly [yearly price]</span>
+      </div>
+      <div class="tint card stack-sm center">
+        <div class="num">[monthly price] a month</div>
+        <div class="small">Free for [trial length], then billed monthly</div>
+      </div>
+    </div>
+
+    <div class="stack center">
+      <a class="pill" data-go="home"><span>Start [trial length] free trial</span><span class="disc"></span></a>
+      <p class="small">Cancel any time</p>
+      <a class="link" data-go="home">Not now</a>
+    </div>
+  </div>
+</section>
+<section id="account" data-unit="account" data-frame="phone" class="screen" data-title="Account">
+<div class="bar"><a class="back" data-go="home" aria-label="Back"></a><span class="label">Account</span><span style="width:44px"></span></div>
+<div class="pad stack-lg">
+<div class="center stack">
+<span class="avatar lg initials">TB</span>
+<div class="stack-sm">
+<div class="title">Tom</div>
+<div class="mid">Planning with Sarah, week 3</div>
+</div>
+</div>
+
+<div class="card deep stack">
+<div class="between"><span class="label">Your goal</span><a class="link" data-go="planner">Open plan</a></div>
+<div class="heading">Retire at 57, 54% to FI</div>
+<div class="track"><span style="width:54%"></span></div>
+<div class="small">£810,100 of £1,512,000, with 13 years to go</div>
+</div>
+
+<div class="stack">
+<div class="heading">Plan</div>
+<div class="list">
+<a class="row" data-go="planner"><div class="grow"><div class="t">Your plans</div><div class="s">Base plan plus 1 what-if</div></div><span class="chev"></span></a>
+<a class="row" data-go="pro"><div class="grow"><div class="t">Clearing Pro</div><div class="s">[trial length] free trial, see what's included</div></div><span class="chip">Pro, trial</span></a>
+</div>
+</div>
+
+<div class="stack">
+<div class="heading">Connected</div>
+<div class="list">
+<div class="row"><i class="mark" data-l="VG"></i><div class="grow"><div class="t">Vanguard UK</div><div class="s">Synced today, 06:12</div></div><span class="live">Live</span></div>
+<div class="row"><i class="mark" data-l="AJ"></i><div class="grow"><div class="t">AJ Bell</div><div class="s">Synced today, 06:12</div></div><span class="live">Live</span></div>
+<div class="row"><i class="mark" data-l="HL"></i><div class="grow"><div class="t">Hargreaves Lansdown</div><div class="s">Synced today, 06:11</div></div><span class="live">Live</span></div>
+<div class="row"><i class="mark" data-l="NE"></i><div class="grow"><div class="t">Nest</div><div class="s">Synced today, 06:12</div></div><span class="live">Live</span></div>
+<div class="row"><i class="mark" data-l="AV"></i><div class="grow"><div class="t">Aviva</div><div class="s">Synced today, 06:10</div></div><span class="live">Live</span></div>
+<div class="row"><i class="mark" data-l="SW"></i><div class="grow"><div class="t">Scottish Widows</div><div class="s">Synced today, 06:12</div></div><span class="live">Live</span></div>
+<a class="row" data-go="onboarding-5"><i class="mark" data-l="+"></i><div class="grow"><div class="t">Add L&amp;G or AEGON</div></div><span class="chev"></span></a>
+</div>
+</div>
+
+<div class="stack">
+<div class="between"><span class="heading">Assumptions</span><a class="link" data-go="planner">Edit</a></div>
+<div class="list">
+<a class="row" data-go="planner"><div class="grow"><div class="t">Growth after fees</div></div><span class="num">4.5%</span><span class="chev"></span></a>
+<a class="row" data-go="planner"><div class="grow"><div class="t">Inflation</div></div><span class="num">2.5%</span><span class="chev"></span></a>
+<a class="row" data-go="planner"><div class="grow"><div class="t">Plan runs to age</div></div><span class="num">100</span><span class="chev"></span></a>
+<a class="row" data-go="planner"><div class="grow"><div class="t">Life expectancy</div><div class="s">ONS tables: Tom 86, Sarah 89</div></div><span class="chev"></span></a>
+<a class="row" data-go="planner"><div class="grow"><div class="t">State pension</div><div class="s">From age 67, each</div></div><span class="num">£230.25 a week</span><span class="chev"></span></a>
+</div>
+</div>
+
+<div class="stack">
+<div class="heading">Household and advice</div>
+<div class="list">
+<a class="row" data-go="planner"><span class="avatar initials">TS</span><div class="grow"><div class="t">Household</div><div class="s">Tom and Sarah</div></div><span class="chev"></span></a>
+<a class="row" data-go="advice"><div class="grow"><div class="t">Book flat-fee advice</div><div class="s">45 minutes with your coach, [flat fee]</div></div><span class="chev"></span></a>
+</div>
+</div>
+
+<a class="quiet" data-go="home">Sign out</a>
+</div>
+<nav class="tabbar"><a class="tab on" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg><span>Home</span></a><a class="tab" data-go="wealth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Wealth</span></a><a class="tab" data-go="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Plan</span></a><a class="tab" data-go="allowances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Tax</span></a><a class="tab" data-go="advice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Coach</span></a></nav>
+</section>
+<section id="coach-people-1" data-unit="coach-people" data-frame="laptop" class="screen" data-title="Coach sign-in">
+<div style="display:flex;align-items:center;justify-content:center;min-height:800px">
+<div class="d-card" style="width:420px">
+<div class="stack-lg center">
+<div class="stack-sm center">
+<span class="app-icon lg"></span>
+<div class="d-title">Clearing for coaches</div>
+</div>
+<div class="stack" style="width:100%">
+<a class="sso" data-go="coach-people-2"><i class="mark mark-google"></i>Continue with Google</a>
+<a class="sso" data-go="coach-people-2"><i class="mark mark-email"></i>Continue with email</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="coach-people-2" data-unit="coach-people" data-frame="laptop" class="screen" data-title="People">
+<div class="dash">
+<nav class="side">
+<span class="brand"><i></i>Clearing</span>
+<a class="on" data-go="coach-people-2">People</a>
+<a data-go="coach-overview">Overview</a>
+<a data-go="coach-member">Inbox</a>
+</nav>
+<div class="main">
+<div class="stack-lg">
+<div class="stack-sm">
+<div class="d-title">People</div>
+<div class="d-sub">Two members are waiting on you today: a reply for Tom and papers to read for Aisha.</div>
+</div>
+
+<div class="stack">
+<div class="heading">Needs you</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+<div class="d-card">
+<div class="stack">
+<div class="row-x between">
+<span class="row-x"><span class="avatar initials">TB</span><span class="label">Tom B.</span></span>
+<span class="needs">Needs a reply</span>
+</div>
+<div class="mid">Question about salary sacrifice, 14 hours ago</div>
+<div class="row-x"><a class="d-pill" data-go="coach-member">Open and reply</a></div>
+</div>
+</div>
+<div class="d-card">
+<div class="stack">
+<div class="row-x between">
+<span class="row-x"><span class="avatar initials">AK</span><span class="label">Aisha K.</span></span>
+<span class="needs">Session Thursday</span>
+</div>
+<div class="mid">Flat-fee session Thu, papers to review</div>
+<div class="row-x"><a class="d-quiet" data-go="coach-member">Review papers</a></div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="d-card">
+<div class="stack">
+<div class="heading">Everyone</div>
+<div class="d-row head">
+<span class="small">Member</span>
+<span class="small">Goal</span>
+<span class="small">FI progress</span>
+<span class="small">Plan</span>
+<span class="small">Last active</span>
+</div>
+<a class="d-row" data-go="coach-member">
+<span class="row-x"><span class="avatar initials">TB</span><span class="t">Tom B.</span></span>
+<span>Retire at 57</span>
+<span><span class="small">54%</span><div class="track"><span style="width:54%"></span></div></span>
+<span>Pro trial, base plus 1 what-if</span>
+<span class="needs">Asked 14 hours ago</span>
+</a>
+<div class="d-row">
+<span class="row-x"><span class="avatar initials">AK</span><span class="t">Aisha K.</span></span>
+<span>[Aisha's goal]</span>
+<span class="small">[FI %]</span>
+<span>[Plan]</span>
+<span class="small">[Last seen]</span>
+</div>
+<div class="d-row">
+<span class="row-x"><span class="avatar initials">GM</span><span class="t">Gareth M.</span></span>
+<span>Estate under the IHT threshold</span>
+<span class="small">[FI %]</span>
+<span>[Plan]</span>
+<span class="d-chip">Active this week</span>
+</div>
+<div class="d-row">
+<span class="row-x"><span class="avatar initials">LP</span><span class="t">Lucy P.</span></span>
+<span>[Lucy's goal]</span>
+<span class="small">[FI %]</span>
+<span>Trial day 9, first plan built</span>
+<span class="small">[Last seen]</span>
+</div>
+<div class="d-row">
+<span class="row-x"><span class="avatar initials">DO</span><span class="t">Daniel O.</span></span>
+<span>ISA millionaire</span>
+<span class="small">[FI %]</span>
+<span>[Plan]</span>
+<span class="d-chip">Quiet for 3 weeks</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="coach-member" data-unit="coach-member" data-frame="laptop" class="screen" data-title="Tom B.">
+<div class="dash">
+<nav class="side">
+<span class="brand"><i></i>Clearing for coaches</span>
+<a data-go="coach-people">People</a>
+<a data-go="coach-overview">Overview</a>
+<a class="on" data-go="coach-member">Inbox</a>
+</nav>
+<div class="main">
+<div class="row-x between">
+<div class="row-x">
+<span class="avatar lg initials">TB</span>
+<div>
+<div class="d-title">Tom B.</div>
+<div class="d-sub">Goal: retire at 57. Week 3, Pro trial.</div>
+</div>
+</div>
+<div class="row-x">
+<a class="d-quiet" data-go="coach-people">Back to people</a>
+</div>
+</div>
+
+<div class="section" style="display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:20px;align-items:start">
+
+<div class="stack">
+<div class="d-card stack">
+<div class="label">Where Tom stands</div>
+<div class="d-stats">
+<div class="d-stat"><div class="num">54%</div><div class="small">to FI of £1,512,000</div></div>
+<div class="d-stat"><div class="num">£810,100</div><div class="small">across 6 connected pots</div></div>
+</div>
+<div class="d-stats">
+<div class="d-stat"><div class="num">91%</div><div class="small">base plan success</div></div>
+<div class="d-stat"><div class="num">74%</div><div class="small">Retire at 57 what-if</div></div>
+</div>
+<div class="track"><span style="width:54%"></span></div>
+<div class="small">Growth this tax year: +£61,800 (8.2%), via 6 providers, updated 06:12.</div>
+</div>
+
+<div class="d-card stack">
+<div class="label">Household</div>
+<div class="s">Tom 44, salary £108,000. Sarah 42, salary £52,000. Ella 12 and Sam 9. Spending £54,000 a year.</div>
+<div class="s">Lagging: Scottish Widows pension, 3.1% growth against 9.4% elsewhere.</div>
+</div>
+
+<div class="note">
+<div class="label">Your note</div>
+<div class="s">In the 60% trap, check his sacrifice.</div>
+</div>
+</div>
+
+<div class="stack">
+<div class="d-card stack">
+<div class="row-x between">
+<div class="label">Retire at 57: yearly cashflow</div>
+<span class="d-chip">What-if</span>
+</div>
+<div class="bars" style="height:150px">
+<span style="height:55%"></span><span style="height:60%"></span><span style="height:64%"></span><span style="height:68%"></span><span style="height:72%"></span><span style="height:78%"></span><span style="height:70%"></span><span style="height:62%"></span><span style="height:58%"></span><span style="height:56%"></span><span style="height:54%"></span><span style="height:52%"></span><span style="height:50%"></span><span style="height:46%"></span><span style="height:44%"></span><span style="height:42%"></span><span style="height:40%"></span><span style="height:38%"></span>
+</div>
+<div class="row-x between small"><span>Age 44</span><span>Age 70</span><span>Age 100</span></div>
+<div class="row-x between">
+<span class="needs">Shortfall at Tom's ages 91 to 100</span>
+<span class="small">Money lasts to 90, not 100</span>
+</div>
+<div class="s">Base plan 91% against 74% here. Trimming spending by £4,000 a year closes the gap.</div>
+</div>
+
+<div class="d-card stack">
+<div class="label">Activity</div>
+<div class="row-x between"><div><div class="t">Connected his pots</div><div class="s">All 6, from AJ Bell, Vanguard UK, Nest, HL, Aviva and Scottish Widows</div></div><span class="small">Week 1</span></div>
+<div class="row-x between"><div><div class="t">Built his base plan</div><div class="s">Retire at 65, plan to 100 for two</div></div><span class="small">Week 2</span></div>
+<div class="row-x between"><div><div class="t">Saved a what-if</div><div class="s">Retire at 57, 74% success</div></div><span class="small">Week 3</span></div>
+<div class="row-x between"><div><div class="t">Saved a drawdown order</div><div class="s">ISAs first, lifetime tax £148,200</div></div><span class="small">Week 3</span></div>
+</div>
+</div>
+
+<div class="stack">
+<div class="d-card stack">
+<div class="row-x between">
+<div class="label">Inbox</div>
+<span class="small">14 hours ago</span>
+</div>
+<div class="bubble">Should I use salary sacrifice or carry forward first to get under £100k?</div>
+<div class="small">Tom attached his plan: base and Retire at 57 what-if.</div>
+</div>
+
+<div class="d-card stack">
+<div class="label">Your reply</div>
+<div class="field">
+<span>Draft</span>
+<div class="input">Salary sacrifice first: it brings you under £100,000 and saves NI. Keep carry forward for a bonus year. Happy to go deeper on Thursday.</div>
+</div>
+<div class="row-x">
+<a class="d-pill" data-go="coach-people"><span>Send</span></a>
+<a class="d-quiet" data-go="coach-people">Save draft</a>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</div>
+</section>
+<section id="coach-overview" data-unit="coach-overview" data-frame="laptop" class="screen" data-title="Overview">
+<div class="dash">
+<nav class="side">
+<span class="brand"><i></i>Clearing for coaches</span>
+<a data-go="coach-people-2">People</a>
+<a class="on" data-go="coach-overview">Overview</a>
+<a data-go="coach-people-2">Inbox</a>
+</nav>
+<div class="main">
+<div class="row-x between">
+<div>
+<div class="d-title">27 paying, 473 to go</div>
+<div class="d-sub">Early numbers, illustrative until more members join. The goal is 500 paying subscribers in a year.</div>
+</div>
+<a class="d-pill" data-go="coach-people-2">Open people</a>
+</div>
+
+<div class="d-stats" style="grid-template-columns:repeat(5,1fr);margin-top:24px">
+<div class="d-stat"><div class="num">148</div><div class="small">Members</div></div>
+<div class="d-stat"><div class="num">61</div><div class="small">Active this week</div></div>
+<div class="d-stat"><div class="num">14</div><div class="small">On trial</div></div>
+<div class="d-stat"><div class="num">27</div><div class="small">Paying</div></div>
+<div class="d-stat"><div class="num">9</div><div class="small">Flat-fee sessions booked</div></div>
+</div>
+
+<div class="d-card" style="margin-top:20px">
+<div class="row-x between">
+<div class="label">Paying subscribers against the goal</div>
+<div class="label">27 of 500</div>
+</div>
+<div class="track" style="margin-top:10px"><span style="width:5.4%"></span></div>
+<div class="small" style="margin-top:8px">About 40 new paying members a month gets there.</div>
+</div>
+
+<div class="d-card" style="margin-top:20px">
+<div class="row-x between">
+<div class="label">Sign-ups by week</div>
+<div class="small">Last 12 weeks</div>
+</div>
+<div class="bars" style="margin-top:14px">
+<span style="height:18%"></span>
+<span style="height:24%"></span>
+<span style="height:22%"></span>
+<span style="height:35%"></span>
+<span style="height:30%"></span>
+<span style="height:42%"></span>
+<span style="height:48%"></span>
+<span style="height:40%"></span>
+<span style="height:56%"></span>
+<span style="height:62%"></span>
+<span style="height:58%"></span>
+<span class="now" style="height:74%"></span>
+</div>
+<div class="row-x between" style="margin-top:8px">
+<span class="small">12 weeks ago</span>
+<span class="small">6 weeks ago</span>
+<span class="small">This week: 19 sign-ups, the most so far</span>
+</div>
+</div>
+
+<div class="d-card" style="margin-top:20px">
+<div class="row-x between">
+<div class="label">From signed up to paying</div>
+<div class="small">Members, and share of everyone who signed up</div>
+</div>
+<div class="stack" style="margin-top:14px">
+<div class="row-x"><span class="mid" style="width:160px">Signed up</span><div class="track grow"><span style="width:100%"></span></div><span class="label" style="width:48px">148</span><span class="small" style="width:44px">100%</span></div>
+<div class="row-x"><span class="mid" style="width:160px">Connected a pot</span><div class="track grow"><span style="width:74%"></span></div><span class="label" style="width:48px">109</span><span class="small" style="width:44px">74%</span></div>
+<div class="row-x"><span class="mid" style="width:160px">Built a plan</span><div class="track grow"><span style="width:55%"></span></div><span class="label" style="width:48px">82</span><span class="small" style="width:44px">55%</span></div>
+<div class="row-x"><span class="mid" style="width:160px">Started a trial</span><div class="track grow"><span style="width:28%"></span></div><span class="label" style="width:48px">41</span><span class="small" style="width:44px">28%</span></div>
+<div class="row-x"><span class="mid" style="width:160px">Paying</span><div class="track grow"><span style="width:18%"></span></div><span class="label" style="width:48px">27</span><span class="small" style="width:44px">18%</span></div>
+</div>
+<div class="note" style="margin-top:14px">The biggest drop is between building a plan and starting a trial: 41 members. A reply from you helps most there.</div>
+</div>
+</div>
+</div>
+</section>
+<script>(function(){
+var all=[].slice.call(document.querySelectorAll('.screen'));
+var view=document.body.getAttribute('data-view');
+var mine=all.filter(function(s){return s.getAttribute('data-frame')===view});
+function find(id){for(var i=0;i<mine.length;i++)if(mine[i].id===id)return mine[i];for(var j=0;j<mine.length;j++)if(mine[j].getAttribute('data-unit')===id)return mine[j];return null}
+function show(id,tap){var s=find(id)||mine[0];if(!s)return;all.forEach(function(x){x.classList.toggle('is-on',x===s)});window.scrollTo(0,0);parent.postMessage({fohm:'at',id:s.id,tap:!!tap},'*')}
+document.addEventListener('click',function(e){
+var pick=e.target.closest('[data-pick]>*');
+if(pick){var g=pick.parentElement;if(g.getAttribute('data-pick')==='many')pick.classList.toggle('on');else[].forEach.call(g.children,function(c){c.classList.toggle('on',c===pick)})}
+var el=e.target.closest('a,[data-go]');if(!el)return;e.preventDefault();
+var id=el.getAttribute('data-go')||(el.getAttribute('href')||'').replace(/^#/,'');if(id&&find(id))show(id,true)});
+addEventListener('message',function(e){var d=e.data;if(d&&d.fohm==='go'&&typeof d.id==='string')show(d.id)});
+parent.postMessage({fohm:'screens',list:mine.map(function(s){return{id:s.id,title:s.getAttribute('data-title')||s.id}})},'*');
+show(document.body.getAttribute('data-start')||'');
+})();</script>
+</body></html>

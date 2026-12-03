@@ -1,0 +1,59 @@
+# Publish from GitHub: the same Expo workflow `.eas/workflows/publish.yml`
+# that `scripts/release.ts` runs from a Claude session, started with the
+# EXPO_TOKEN repository secret (`fohm-scaffold secrets` puts it there). For a
+# session whose environment doesn't hold the Expo token. The first run links
+# the Expo project (`eas init`) and says its id in the summary, to commit to
+# app.json in a PR (committing it locally, as Expo's builder needs git).
+# It builds the version app.json has, and EAS numbers the build; a release
+# with its version bumped and tagged is `scripts/release.ts`'s.
+# Run it from Actions → Publish, or with the GitHub connector.
+name: Publish
+
+run-name: Publish ${{ inputs.platform }}${{ inputs.submit && ' to the stores' || ', build only' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        type: choice
+        options: [ios, android, all]
+        default: ios
+        description: 'Which app to build'
+      submit:
+        type: boolean
+        default: true
+        description: 'Send it to TestFlight and Play internal testing'
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build on Expo and send it on
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the Expo token is set
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Add the EXPO_TOKEN repository secret (expo.dev → Account settings → Access tokens)."
+            exit 1
+          fi
+      - run: npm ci
+      - name: Link the Expo project
+        run: |
+          if ! node -e "process.exit(require('./app.json').expo.extra?.eas?.projectId ? 0 : 1)"; then
+            npx -y eas-cli@latest init --non-interactive --force
+            echo "- Linked the Expo project: put \`extra.eas.projectId\` $(node -p "require('./app.json').expo.extra.eas.projectId") into app.json in a PR" >> "$GITHUB_STEP_SUMMARY"
+            # Expo's builder needs the checkout as git has it: commit the id here so this run can build.
+            git -c user.name=publish -c user.email=publish@users.noreply.github.com commit -qam "Link the Expo project"
+          fi
+      - name: Build and send
+        run: npx -y eas-cli@latest workflow:run .eas/workflows/publish.yml -F platform=${{ inputs.platform }} -F submit=${{ inputs.submit }} --non-interactive --wait

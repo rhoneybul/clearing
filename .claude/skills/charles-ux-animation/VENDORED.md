@@ -1,0 +1,6 @@
+# Vendored
+
+Copied unchanged from [LemonFace0309/charles-skills](https://github.com/LemonFace0309/charles-skills/tree/9b79956b92d7b62f9c480ca14fec4c1edee19d6e/skills/design/charles-ux-animation) at `9b79956b92d7b62f9c480ca14fec4c1edee19d6e` (30 Nov 2026), without its `evals/`.
+The repository is MIT (`LICENSE`).
+To update it, copy the folder again from the repository and change the commit here; don't edit it in place.
+How Fohm's apps use it is in `docs/DESIGN-SKILLS.md` and the repository's own agent rules, not here.
