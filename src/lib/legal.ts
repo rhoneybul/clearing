@@ -33,7 +33,8 @@ export const privacy = (i: Integrations): { heading: string; body: string }[] =>
       i.apple && 'Apple, if you sign in with Apple on an iPhone: it tells us your email address (or a private relay address, if you choose to hide yours) and, the first time, your name.',
       i.tapp && 'Tapp, if you install the app through a link someone shared: it tells the app which link that was, so we know who invited you or where you found us. On iPhone it does so only if you allow tracking.',
       i.push && 'Expo, Apple and Google, to deliver notifications to your phone if you allow them.',
-      i.banks && 'TrueLayer (TrueLayer Ltd, authorised by the Financial Conduct Authority to provide account information services), to read the balances of the bank accounts and cards you choose to connect, with your consent, for 90 days at a time. Read-only: it cannot move money, and we keep balances, never your transactions.',
+      i.banks && i.banksVia === 'plaid' && 'Plaid (Plaid Financial Ltd, authorised by the Financial Conduct Authority to provide account information services), to read the balances of the bank accounts, cards, loans and investment accounts you choose to connect, with your consent, until you unlink them or your bank asks you again. Read-only: it cannot move money, and we keep balances, never your transactions.',
+      i.banks && i.banksVia !== 'plaid' && 'TrueLayer (TrueLayer Ltd, authorised by the Financial Conduct Authority to provide account information services), to read the balances of the bank accounts and cards you choose to connect, with your consent, for 90 days at a time. Read-only: it cannot move money, and we keep balances, never your transactions.',
       APP.routes && i.maps && 'Mapbox, to draw the maps and to find the roads and paths between the points you put on a route: it receives those points, and the map tiles around them, while you plan or look at a route.',
     ]
       .filter(Boolean)

@@ -8,6 +8,7 @@ Every way lands in the same place: their base plan's pots, home, mortgage and de
 | Way | Covers | Where | Switch |
 | -- | -- | -- | -- |
 | Onboarding's "What do you have?" | A rough total for each kind: cash, ISAs, workplace and personal pensions, Lifetime ISA, other investments, the home, the mortgage, cards and loans | `assets` in `ONBOARDING` (`src/lib/progression.ts`), `planFromAnswers` | Always on |
+| Open Banking (Plaid) | Current and savings accounts, cards, loans and mortgages, and some investment accounts, at UK banks on Open Banking | `api/connect.ts`, `api/_lib/plaid.ts`, Wealth → Connect your bank | `PLAID_CLIENT_ID`, `PLAID_SECRET` (`PLAID_ENV`: sandbox, the default, or production); used before TrueLayer when both are set |
 | Open Banking (TrueLayer) | Current and savings accounts, credit cards, at every UK bank on Open Banking | `api/connect.ts`, `api/_lib/openbanking.ts`, Wealth → Connect your bank | `TRUELAYER_CLIENT_ID`, `TRUELAYER_CLIENT_SECRET` |
 | A statement or screenshot, read by AI | Anything a member can see: a PDF statement, screenshots of a banking, pension or investing app, or text copied from one, read by Claude into accounts and balances that the member checks before adding; nothing sent is kept | `src/app/import.tsx`, `action: 'read'` in `api/connect.ts`, `api/_lib/statements.ts` | `ANTHROPIC_API_KEY` (20 reads a member a day, `STATEMENT_READS_PER_DAY`) |
 | Import from a file | Anything: a CSV exported from another app (an aggregator, a platform, a spreadsheet), or rows pasted in | `src/app/import.tsx`, `parseHoldings` | Always on |
@@ -21,6 +22,17 @@ Commercial aggregators that reach platforms (Moneyhub, for one) are contracts wi
 Until one is chosen, a platform's balance comes from a statement or screenshot read by AI, a file, or is typed, and Wealth's *Pensions and platforms* counts which platforms members hold (`provider_connect_tapped`) so the first to build is known.
 
 ## Open Banking, step by step
+
+Plaid is used when its keys are set (TrueLayer's console is behind a sales process: Robert, Dec 2026); TrueLayer stays as the other way in. Both follow the same steps; where Plaid differs:
+
+- **Start** makes a link token (`/link/token/create`, GB, products `transactions` because Plaid needs one, though only balances are read) and answers Plaid's hosted Link page, which works the same on the web and in the apps. The link token is held on the row (`link_token`).
+- **Back from Plaid**: its Link page sends the member to `/api/connect?state&via=plaid` whether they linked a bank or left, so finishing asks Plaid (`/link/token/get`) which bank was linked; none, and nothing was connected.
+- **Finish** swaps the public token for an access token that lasts (no refresh), and reads `/accounts/get`: depository accounts as cash (overdrawn as a debt), cards and loans owed, a mortgage as the mortgage, investment accounts by kind; balances not in pounds are left out.
+- **Sync** reads `/accounts/get` again; a bank that wants consent again (`ITEM_LOGIN_REQUIRED` and the like) marks the link `expired`.
+- **Unlink** also removes the Item at Plaid (`/item/remove`), so it stops reading the bank.
+
+TrueLayer's:
+
 
 1. Wealth → Connect your bank: `POST /api/connect { action: 'start', returnTo }` makes a pending `connections` row with a one-time `state` and answers TrueLayer's consent page.
 2. The member picks their bank and says yes; TrueLayer sends them to `/api/connect?code&state`, which holds the code on the row and sends them back to Wealth with `?bank=finish&state=` (or `cancelled`, `expired`).
@@ -36,10 +48,19 @@ Tokens live only in `connections`, which `/api/data` lists without them; the mem
 
 ## Turning it on
 
+Plaid:
+
+1. Sign up at Plaid's dashboard (the UK Free plan covers up to 10 linked banks).
+2. Put its client id and secret in Doppler (`apps` project, `prd`, as `CLEARING__PLAID_CLIENT_ID` and `CLEARING__PLAID_SECRET`) and run the sync, never through the chat.
+3. Sandbox first (the default): pick any test bank and log in as `user_good` / `pass_good`. Then ask Plaid for production access in its dashboard, put the production secret in `CLEARING__PLAID_SECRET` and set `CLEARING__PLAID_ENV=production`.
+4. `/api/health` shows `integrations.banks: true` and `banksVia: 'plaid'`, Wealth shows Connect your bank, and the privacy policy names Plaid.
+
+TrueLayer:
+
 1. Sign up at TrueLayer's console and make an app; add `https://clearing.fohm.io/api/connect` as an allowed redirect URI.
 2. Put its client id and secret in Doppler (`apps` project, `prd`, as `CLEARING__TRUELAYER_CLIENT_ID` and `CLEARING__TRUELAYER_CLIENT_SECRET`) and run the sync, never through the chat.
 3. Try it on the sandbox first (`TRUELAYER_ENV=sandbox`, the mock bank's login is `john` / `doe`), then go live: TrueLayer reviews the app before live banks answer.
-4. `/api/health` shows `integrations.banks: true`, Wealth shows Connect your bank, and the privacy policy names TrueLayer.
+4. `/api/health` shows `integrations.banks: true` and `banksVia: 'truelayer'`, Wealth shows Connect your bank, and the privacy policy names TrueLayer.
 
 ## Bank marks
 

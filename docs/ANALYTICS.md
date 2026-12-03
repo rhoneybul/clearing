@@ -25,8 +25,8 @@ PostHog's own `$pageview` and `$identify` are sent too.
 | `pot_balance_updated` | App, Wealth | A pot added or its balance typed in (`kind` of pot; never an amount) |
 | `advice_booking_requested` | App, Coach | A flat-fee advice session asked for |
 | `provider_connect_tapped` | App, Wealth | Connect tapped on a provider before live sync (`provider`) |
-| `bank_connect_started` | API, `/api/connect` | Connect your bank asked for (Open Banking) |
-| `bank_connected` | API, `/api/connect` | A bank linked (`accounts`, `cards`: counts only) |
+| `bank_connect_started` | API, `/api/connect` | Connect your bank asked for (Open Banking; `provider`: plaid or truelayer) |
+| `bank_connected` | API, `/api/connect` | A bank linked (`accounts`, `cards`: counts only; `provider`) |
 | `bank_synced` | API, `/api/connect` | Linked banks read again (`banks`, `accounts`, `ok`: counts only) |
 | `accounts_imported` | App, Import | Accounts added (`count`, `kinds`, `source`: file, paste or read; never a name or an amount) |
 | `statement_read` | API, `/api/connect` | A statement, screenshot or text read by AI (`files`, `pdf`, `text`, `accounts`: counts and flags only) |

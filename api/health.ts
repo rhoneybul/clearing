@@ -10,7 +10,7 @@ import { dbConfigured, handle, sql } from './_lib/db.js';
 import { currentFlags } from './_lib/flags.js';
 import { mapsPublicConfig } from './_lib/maps.js';
 import { emailConfigured } from './_lib/notify.js';
-import { openBankingConfigured } from './_lib/openbanking.js';
+import { bankProvider } from './_lib/plaid.js';
 import { slackConfigured } from './_lib/slack.js';
 import { billingConfigured, currency, priceCents } from './_lib/stripe.js';
 import { tappPublicConfig } from './_lib/tapp.js';
@@ -63,7 +63,8 @@ export const GET = handle(async () => {
       tapp: tappPublicConfig(), // the two tokens Tapp's SDK starts with: every app build carries them anyway
       maps: mapsPublicConfig(), // Mapbox's public token, restricted to the site's URL: the map draws in the member's browser or app with it
       slack: slackConfigured(), // the team's Slack pings (docs/SLACK.md): whether a webhook is set, never its URL
-      banks: openBankingConfigured(), // Open Banking through TrueLayer (docs/CONNECTIONS.md): whether members can link banks and cards
+      banks: !!bankProvider(), // Open Banking through Plaid or TrueLayer (docs/CONNECTIONS.md): whether members can link banks and cards
+      banksVia: bankProvider(),
       push: true, // Expo's push service needs no key; devices register from the iOS and Android apps
       flags, // the feature flags the team flips in PostHog without a deploy, where the app reads them
     },
