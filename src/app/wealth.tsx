@@ -1,12 +1,13 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, View } from 'react-native';
+import { AppState, Linking, View } from 'react-native';
 
 import { BankMark } from '@/components/bank-mark';
 import { StatTile } from '@/components/board';
 import { PageLoader } from '@/components/logo-loader';
 import { Button, Card, Display, ErrorText, Note, Row, Rows, Screen, Section, Small } from '@/components/ui';
 import { track } from '@/lib/analytics';
+import { hasUnfinishedLink } from '@/lib/bankLink';
 import { WEB_ONLY_LINE, canModel } from '@/lib/canModel';
 import { isWeb } from '@/lib/config';
 import { debtsOf } from '@/lib/finance/accounts';
@@ -28,7 +29,7 @@ import { usePlans } from '@/lib/usePlan';
  * in leads the page.
  */
 export default function Wealth() {
-  const { ready, me, db, integrations, connectBank, syncBanks, removeBank, finishBank, refresh } = useStore();
+  const { ready, me, db, integrations, connectBank, syncBanks, removeBank, finishBank, resumeBank, refresh } = useStore();
   const { base } = usePlans();
   const params = useLocalSearchParams<{ bank?: string; imported?: string; state?: string }>();
   const [connect, setConnect] = useState<string | null>(null);
@@ -49,6 +50,23 @@ export default function Wealth() {
         .finally(() => setBusy(null));
     } else void refresh();
   }, [ready, me, params.bank, params.state, finishBank, refresh]);
+  // Plaid's page doesn't always send the member back: a link left pending is finished here, on opening Wealth and on coming back to it.
+  const unfinished = ready && !!me && !params.bank && hasUnfinishedLink(db.connections, new Date());
+  useEffect(() => {
+    if (!unfinished) return;
+    let asking = false;
+    const ask = () => {
+      if (asking) return;
+      asking = true;
+      resumeBank()
+        .then((line) => line && setSaid(line))
+        .catch(() => undefined)
+        .finally(() => (asking = false));
+    };
+    ask();
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && ask());
+    return () => sub.remove();
+  }, [unfinished, resumeBank]);
   if (!ready) return <PageLoader />;
   if (!me) return <Redirect href="/" />;
   if (!base) return <Redirect href="/home" />;

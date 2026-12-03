@@ -27,6 +27,7 @@ Plaid is used when its keys are set (TrueLayer's console is behind a sales proce
 
 - **Start** makes a link token (`/link/token/create`, GB, products `transactions` because Plaid needs one, though only balances are read) and answers Plaid's hosted Link page, which works the same on the web and in the apps. The link token is held on the row (`link_token`).
 - **Back from Plaid**: its Link page sends the member to `/api/connect?state&via=plaid` whether they linked a bank or left, so finishing asks Plaid (`/link/token/get`) which bank was linked; none, and nothing was connected.
+- **Never sent back**: Plaid's page can end blank instead of sending the member back (seen Dec 2026, after a bank's own app). So Wealth, while a Plaid link is pending under the hour (`hasUnfinishedLink`), asks `action: 'resume'` when it opens and when the member comes back to the app: the server asks Plaid whether that Link session linked a bank, finishes it if so, and otherwise leaves it pending, since they may still be on Plaid's page.
 - **Finish** swaps the public token for an access token that lasts (no refresh), and reads `/accounts/get`: depository accounts as cash (overdrawn as a debt), cards and loans owed, a mortgage as the mortgage, investment accounts by kind; balances not in pounds are left out.
 - **Sync** reads `/accounts/get` again; a bank that wants consent again (`ITEM_LOGIN_REQUIRED` and the like) marks the link `expired`.
 - **Unlink** also removes the Item at Plaid (`/item/remove`), so it stops reading the bank.

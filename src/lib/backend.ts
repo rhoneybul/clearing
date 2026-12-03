@@ -89,6 +89,8 @@ export interface Backend {
   /** The bank's answer finished by the member who asked (the state it came back with). */
   /** `connected: false` when the member left the bank's page without linking one (Plaid); older servers send no `connected`. */
   finishBank(state: string): Promise<{ line: string; connected?: boolean }>;
+  /** A Plaid link left half done (Plaid's page never sent the member back) finished if a bank was linked; `pending` while they may still be on Plaid's page. */
+  resumeBank(): Promise<{ line: string; connected?: boolean; pending?: boolean }>;
   /** Accounts read by AI from statements, screenshots or copied text (files as base64), for the member to check. */
   readStatements(input: { files: { mediaType: string; data: string }[]; text: string }): Promise<{ lines: Line[] }>;
   /** Uploads a video, photo or voice note into the caller's own folder; returns its path. */
@@ -166,6 +168,7 @@ function apiBackend(auth: SupabaseClient, integrations: Integrations, side: Side
     syncBanks: () => request<{ line: string }>('/api/connect', { method: 'POST', body: JSON.stringify({ action: 'sync' }) }),
     removeBank: async (id) => void (await request('/api/connect', { method: 'POST', body: JSON.stringify({ action: 'remove', id }) })),
     finishBank: (state) => request<{ line: string; connected?: boolean }>('/api/connect', { method: 'POST', body: JSON.stringify({ action: 'finish', state }) }),
+    resumeBank: () => request<{ line: string; connected?: boolean; pending?: boolean }>('/api/connect', { method: 'POST', body: JSON.stringify({ action: 'resume' }) }),
     readStatements: (input) => request<{ lines: Line[] }>('/api/connect', { method: 'POST', body: JSON.stringify({ action: 'read', ...input }) }),
     async uploadMedia(media) {
       const { data } = await auth.auth.getUser();
@@ -263,6 +266,7 @@ function localBackend(side: Side): Backend {
     syncBanks: off,
     removeBank: off,
     finishBank: off,
+    resumeBank: off,
     readStatements: off,
     uploadMedia: off,
     mediaUrl: off,
