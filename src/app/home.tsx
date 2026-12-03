@@ -74,16 +74,16 @@ function Board() {
         <PhotoCard uri={PHOTOS.path.url} credit={PHOTOS.path} ratio={4 / 3} title="Start with your pots" line="Add each pension, ISA and savings account. The plan builds from them." icon="layers" onPress={() => router.push('/wealth')} label="Add your pots" badge={{ text: 'First step', live: true }} />
       ) : (
         <Card style={{ gap: S.md }}>
-          <Text style={T.label}>Your base plan</Text>
-          <Text style={[T.statLarge, { color: proj.firstShortfall ? C.short : C.ink }]} accessibilityLabel={success === null ? '' : `${Math.round(success * 100)} percent likely to last`}>
+          <Text style={T.label}>Your base plan lasts to {plan.assumptions.planToAge} in</Text>
+          <Text style={[T.statLarge, { color: success === null ? C.ink : success < 0.75 ? C.short : success >= 0.85 ? C.accent : C.ink }]} accessibilityLabel={success === null ? '' : `${Math.round(success * 100)} percent likely to last`}>
             {success === null ? '–' : pct(success)}
           </Text>
           <Body>
             {proj.firstShortfall
-              ? `Likely to last in ${pct(success ?? 0)} of markets tested. On steady growth it runs short in ${proj.firstShortfall.year}, at ${lastsToAge(plan, proj)}.`
-              : `Likely to last to ${plan.assumptions.planToAge} in ${pct(success ?? 0)} of the markets we tested it against.`}
+              ? `of the markets we tested. On steady growth it runs short in ${proj.firstShortfall.year}, when you’re ${lastsToAge(plan, proj)}: try a what-if to close the gap.`
+              : 'of the markets we tested it against, good years and bad.'}
           </Body>
-          <Small>500 markets, good and bad, in today’s money. A planning estimate, not advice.</Small>
+          <Small>Today’s money. A planning estimate, not advice.</Small>
         </Card>
       )}
 
@@ -110,8 +110,8 @@ function Board() {
       ) : null}
 
       {lag.length ? (
-        <Card style={{ gap: S.sm, borderLeftWidth: 3, borderLeftColor: C.short }} onPress={() => router.push(`/pot?id=${lag[0].pot.id}`)} label={`Lagging: ${lag[0].pot.provider}`}>
-          <Heading>{lag.length === 1 ? `${lag[0].pot.provider} is lagging` : `${lag.length} pots are lagging`}</Heading>
+        <Card style={{ gap: S.sm }} onPress={() => router.push(`/pot?id=${lag[0].pot.id}`)} label={`Lagging: ${lag[0].pot.provider}`}>
+          <Heading style={{ color: C.short }}>{lag.length === 1 ? `${lag[0].pot.provider} is lagging` : `${lag.length} pots are lagging`}</Heading>
           <Body>
             {lag[0].why === 'growth'
               ? `It grew ${pct(lag[0].growth, 1)} in the last year, against ${pct(lag[0].average, 1)} across your other pots.`
@@ -133,7 +133,7 @@ function Board() {
       {!empty ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.sm }}>
           <StatTile label="Net worth" value={shortMoney(netWorth(plan))} />
-          <StatTile label="This tax year" value={`${growth.pounds >= 0 ? '+' : ''}${shortMoney(growth.pounds)}`} line={pct(growth.share, 1)} />
+          <StatTile label="This tax year" value={`${growth.pounds >= 0 ? '+' : ''}${shortMoney(growth.pounds)}`} line={`${pct(growth.share, 1)} since 6 April`} />
         </View>
       ) : null}
 

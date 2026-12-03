@@ -19,7 +19,7 @@ import { A } from '@/lib/theme';
 import { adults, money, pct, shortMoney } from '@/lib/finance/plan';
 import { lastsToAge, project, successRate } from '@/lib/finance/project';
 import { lagging, netWorth } from '@/lib/finance/wealth';
-import { kindLabel } from '@/lib/finance/providers';
+import { potName } from '@/lib/finance/providers';
 import { isPro, type Entry } from '@/lib/types';
 
 /** One member: what they wrote (reply to each), and the owner's private notes. */
@@ -323,7 +323,7 @@ function MoneyPlan({ memberId }: { memberId: string }) {
         <AText>{adults(d).map((a) => `${a.name}, ${new Date().getFullYear() - a.born}, stopping work at ${a.retireAge}`).join('; ')}</AText>
         <ARows>
           {d.pots.map((pot) => (
-            <ARow key={pot.id} title={`${pot.provider} ${kindLabel(pot.kind)}${lag.has(pot.id) ? ' · lagging' : ''}`} line={`${money(pot.balance)}, ${pot.feePct}% a year, updated ${relative(pot.updatedAt).toLowerCase()}`} />
+            <ARow key={pot.id} title={`${potName(pot)}${lag.has(pot.id) ? ', lagging' : ''}`} line={`${money(pot.balance)}, ${pot.feePct}% a year, updated ${relative(pot.updatedAt).toLowerCase()}`} />
           ))}
         </ARows>
         {plans.filter((p) => p.kind === 'whatif').map((w) => {

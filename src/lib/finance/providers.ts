@@ -26,4 +26,7 @@ export const POT_KINDS = [
   { id: 'cash', label: 'Cash' },
 ] as const;
 
+/** A pot's name in a list: cash by its own label, the rest by provider and kind ("AJ Bell SIPP"). */
+export const potName = (p: { kind: string; label: string; provider: string }) => (p.kind === 'cash' ? p.label : `${p.provider} ${kindLabel(p.kind)}`);
+
 export const kindLabel = (k: string) => POT_KINDS.find((x) => x.id === k)?.label ?? k;

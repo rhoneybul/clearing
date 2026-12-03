@@ -44,7 +44,7 @@ export function WealthChart({ series, height = 180, marks = [] }: { series: Seri
               <Rect key={yr} x={x(yr) - width / Math.max(1, last - first) / 2} y={0} width={Math.max(2, width / Math.max(1, last - first))} height={height} fill={C.shortSoft} />
             ))}
             {marks.map((m) => (
-              <Line key={m.label} x1={x(m.year)} x2={x(m.year)} y1={0} y2={height} stroke={C.inkFaint} strokeWidth={1} strokeDasharray="2,4" />
+              <Line key={m.label} x1={x(m.year)} x2={x(m.year)} y1={0} y2={height} stroke={C.line} strokeWidth={1.5} />
             ))}
             {series.map((s) => (
               <Path

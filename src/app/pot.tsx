@@ -10,7 +10,7 @@ import { WEB_ONLY_LINE, canModel } from '@/lib/canModel';
 import { confirmAsync } from '@/lib/confirm';
 import { typedAmount, withBalance, withPot, withoutPot } from '@/lib/finance/edit';
 import { adults, money, pct, type PotKind } from '@/lib/finance/plan';
-import { POT_KINDS, kindLabel } from '@/lib/finance/providers';
+import { POT_KINDS, kindLabel, potName } from '@/lib/finance/providers';
 import { consolidationGain, lagging, sourceLine, yearGrowth } from '@/lib/finance/wealth';
 import { useStore } from '@/lib/store';
 import { S } from '@/lib/theme';
@@ -64,7 +64,7 @@ export default function PotPage() {
   return (
     <Screen>
       <TextLink label="Wealth" icon="arrow-left" arrow={false} onPress={() => router.replace('/wealth')} />
-      <Display>{pot ? `${pot.provider} ${kindLabel(pot.kind)}` : 'Add a pot'}</Display>
+      <Display>{pot ? potName(pot) : 'Add a pot'}</Display>
       {pot ? (
         <Rows>
           <Row title="Worth" line={money(pot.balance)} chevron={false} />
