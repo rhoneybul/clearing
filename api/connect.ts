@@ -112,10 +112,38 @@ async function finishPlaid(db: postgres.Sql, actor: Actor, c: postgres.Row): Pro
 async function finish(db: postgres.Sql, actor: Actor, state: unknown) {
   if (typeof state !== 'string' || !state) throw new HttpError(400, 'Expected { action: finish, state }');
   const [c] = await db`select * from connections where state = ${state} and member_id = ${actor.id} and status = 'pending' and code is not null and created_at > now() - interval '1 hour'`;
-  if (!c) throw new HttpError(404, 'That bank link has expired. Connect your bank again.');
-  const site = siteUrl() || '';
+  if (!c) {
+    // Plaid's page can come back after Wealth already finished the link itself (resume): that's a bank connected, not one expired.
+    const [done] = await db`select 1 from connections where member_id = ${actor.id} and provider = 'plaid' and status = 'active' and updated_at > now() - interval '10 minutes' limit 1`;
+    if (done) return Response.json({ connected: true, line: 'Balances are in your plan.' });
+    throw new HttpError(404, 'That bank link has expired. Connect your bank again.');
+  }
   // The code is spent whatever happens next: clear it first.
   await db`update connections set code = null, state = null, updated_at = now() where id = ${c.id}`;
+  return finishRow(db, actor, c, false);
+}
+
+/**
+ * A Plaid link the member left half done: Plaid's page never sent them back
+ * (a blank page after the bank's own app, a tab closed), so Wealth asks when
+ * they open it or come back to the app. Plaid says whether a bank was linked
+ * in that Link session; if not yet, the link stays pending (they may still be
+ * on Plaid's page) and nothing is said.
+ */
+async function resume(db: postgres.Sql, actor: Actor) {
+  const [pending] = await db`select * from connections where member_id = ${actor.id} and provider = 'plaid' and status = 'pending' and code is null and link_token is not null and created_at > now() - interval '1 hour' order by created_at desc limit 1`;
+  if (!pending) return Response.json({ connected: false, pending: false, line: '' });
+  if (!(await linkedIn(pending.link_token))) return Response.json({ connected: false, pending: true, line: '' });
+  // Claimed once: a second resume, or Plaid's late redirect, finds nothing left to finish.
+  const [c] = await db`update connections set code = 'plaid', state = null, updated_at = now() where id = ${pending.id} and status = 'pending' and code is null returning *`;
+  if (!c) return Response.json({ connected: false, pending: false, line: '' });
+  await db`update connections set code = null, updated_at = now() where id = ${c.id}`;
+  return finishRow(db, actor, c, true);
+}
+
+/** `resumed`: finished by Wealth asking, because Plaid's page never sent the member back. */
+async function finishRow(db: postgres.Sql, actor: Actor, c: postgres.Row, resumed: boolean) {
+  const site = siteUrl() || '';
   try {
     if (c.provider === 'plaid') {
       const done = await finishPlaid(db, actor, c);
@@ -123,7 +151,7 @@ async function finish(db: postgres.Sql, actor: Actor, state: unknown) {
         await db`delete from connections where id = ${c.id}`;
         return Response.json({ connected: false, line: 'Nothing was connected.' });
       }
-      await capture(actor.id, 'bank_connected', { accounts: done.accounts, cards: done.cards, provider: 'plaid' });
+      await capture(actor.id, 'bank_connected', { accounts: done.accounts, cards: done.cards, provider: 'plaid', resumed });
       return Response.json({ connected: true, line: done.line });
     }
     const tokens = await exchangeCode(site, c.code);
@@ -175,7 +203,7 @@ export const POST = handle(async (req) => {
   }
 
   const via = bankProvider();
-  if (!via && body?.action !== 'finish' && body?.action !== 'sync') throw new HttpError(503, 'Connecting a bank isn’t switched on yet.');
+  if (!via && body?.action !== 'finish' && body?.action !== 'resume' && body?.action !== 'sync') throw new HttpError(503, 'Connecting a bank isn’t switched on yet.');
   const site = siteUrl() || new URL(req.url).origin;
 
   if (body?.action === 'start') {
@@ -198,6 +226,7 @@ export const POST = handle(async (req) => {
   }
 
   if (body?.action === 'finish') return finish(db, actor, body.state);
+  if (body?.action === 'resume') return resume(db, actor);
 
   if (body?.action === 'sync') {
     const linked = await db`select id from connections where member_id = ${actor.id} and status in ('active', 'error') and (refresh_token is not null or (provider = 'plaid' and access_token is not null))`;
@@ -215,7 +244,7 @@ export const POST = handle(async (req) => {
     return Response.json({ line });
   }
 
-  throw new HttpError(400, 'Expected { action: start, finish, sync, remove or read }');
+  throw new HttpError(400, 'Expected { action: start, finish, resume, sync, remove or read }');
 });
 
 /** A link gone: the row deleted (its refs returned, to hand its accounts back), and a Plaid one removed at Plaid too, so it stops reading the bank. */

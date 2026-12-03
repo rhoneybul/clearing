@@ -86,6 +86,8 @@ interface Store {
   syncBanks(): Promise<string>;
   removeBank(id: string): Promise<void>;
   finishBank(state: string): Promise<string>;
+  /** A half-done Plaid link finished; the line to show when a bank came in, else null. */
+  resumeBank(): Promise<string | null>;
   readStatements(input: { files: { mediaType: string; data: string }[]; text: string }): Promise<Line[]>;
   /** A route planned on the map, new or changed (docs/ROUTES.md). */
   saveRoute(r: Pick<Route, 'name' | 'profile' | 'points' | 'track' | 'straightLegs' | 'distanceM'> & { id?: string }): Promise<void>;
@@ -369,6 +371,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const { line, connected } = await b().finishBank(state);
         await refresh();
         return connected === false ? line : `Your bank is connected. ${line}`;
+      },
+      async resumeBank() {
+        const { line, connected } = await b().resumeBank();
+        if (!connected) return null;
+        await refresh();
+        return `Your bank is connected. ${line}`;
       },
       readStatements: async (input) => (await b().readStatements(input)).lines,
       async saveRoute(r) {
