@@ -11,6 +11,7 @@
  */
 import type postgres from 'postgres';
 
+import { keepingLive } from '../src/lib/finance/accounts.js';
 import { actorFrom, isOwner, isStaff, type Actor } from './_lib/access.js';
 import * as notify from './_lib/notify.js';
 import { cleanPoints, isLngLat, isProfile, MAX_TRACK } from './_lib/routes.js';
@@ -168,6 +169,15 @@ function checkPlans(c: Collection, records: Row[]) {
   }
 }
 
+/** A plan saved from a copy loaded before a bank sync keeps the sync's balances (keepingLive, src/lib/finance/accounts.ts). */
+async function keepSynced(db: postgres.Sql, records: Row[], rows: Row[]) {
+  const stored = await db`select id, data from plans where id in ${db(rows.map((r) => r.id))}`;
+  records.forEach((rec, i) => {
+    const was = stored.find((x) => x.id === rec.id)?.data;
+    if (was && rec.data) rows[i].data = db.json(keepingLive(was, rec.data));
+  });
+}
+
 async function memberWrites(db: postgres.Sql, actor: Actor, c: Collection, records: Row[], rows: Row[]) {
   const rule = MEMBER_WRITES[c];
   if (rule === 'nothing') throw new HttpError(403, 'Only the owner can change that');
@@ -230,6 +240,7 @@ export const POST = handle(async (req) => {
   checkMedia(actor, c, records);
   checkRoutes(c, records);
   checkPlans(c, records);
+  if (c === 'plans') await keepSynced(db, records, rows);
   if (isOwner(actor)) await ownerWrites(db, c, rows);
   else if (actor.role === 'coach') await coachWrites(db, actor, c, rows);
   else await memberWrites(db, actor, c, records, rows);

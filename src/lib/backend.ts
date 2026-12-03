@@ -9,6 +9,7 @@ import { mediaBody, type PickedMedia } from './media';
 import { pageSide, sideHeaders, storageKeyOf, type Side } from './side';
 import type { HeldLink } from './tappLink';
 import type { LngLat, Profile, Snapped } from './routes';
+import type { Line } from './finance/accounts';
 import { EMPTY_DB, newId, type AiChat, type DB, type Role, type User } from './types';
 
 /**
@@ -83,6 +84,10 @@ export interface Backend {
   connectBank(returnTo: string): Promise<string>;
   syncBanks(): Promise<{ line: string }>;
   removeBank(id: string): Promise<void>;
+  /** The bank's answer finished by the member who asked (the state it came back with). */
+  finishBank(state: string): Promise<{ line: string }>;
+  /** Accounts read by AI from statements, screenshots or copied text (files as base64), for the member to check. */
+  readStatements(input: { files: { mediaType: string; data: string }[]; text: string }): Promise<{ lines: Line[] }>;
   /** Uploads a video, photo or voice note into the caller's own folder; returns its path. */
   uploadMedia(media: PickedMedia): Promise<string>;
   /** A link that plays a file for the next hour (if the caller may see it). */
@@ -157,6 +162,8 @@ function apiBackend(auth: SupabaseClient, integrations: Integrations, side: Side
     connectBank: async (returnTo) => (await request<{ url: string }>('/api/connect', { method: 'POST', body: JSON.stringify({ action: 'start', returnTo }) })).url,
     syncBanks: () => request<{ line: string }>('/api/connect', { method: 'POST', body: JSON.stringify({ action: 'sync' }) }),
     removeBank: async (id) => void (await request('/api/connect', { method: 'POST', body: JSON.stringify({ action: 'remove', id }) })),
+    finishBank: (state) => request<{ line: string }>('/api/connect', { method: 'POST', body: JSON.stringify({ action: 'finish', state }) }),
+    readStatements: (input) => request<{ lines: Line[] }>('/api/connect', { method: 'POST', body: JSON.stringify({ action: 'read', ...input }) }),
     async uploadMedia(media) {
       const { data } = await auth.auth.getUser();
       if (!data.user) throw new Error('Sign in first');
@@ -252,6 +259,8 @@ function localBackend(side: Side): Backend {
     connectBank: off,
     syncBanks: off,
     removeBank: off,
+    finishBank: off,
+    readStatements: off,
     uploadMedia: off,
     mediaUrl: off,
     removeMedia: async () => {},

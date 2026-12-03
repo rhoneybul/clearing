@@ -3,12 +3,13 @@
 How a member's money gets into Clearing, and what each way can and can't do.
 Every way lands in the same place: their base plan's pots, home, mortgage and debts (`src/lib/finance/accounts.ts`), matched by each account's `ref` so a second import or sync updates rather than adds.
 
-## The three ways in
+## The ways in
 
 | Way | Covers | Where | Switch |
 | -- | -- | -- | -- |
 | Onboarding's "What do you have?" | A rough total for each kind: cash, ISAs, workplace and personal pensions, Lifetime ISA, other investments, the home, the mortgage, cards and loans | `assets` in `ONBOARDING` (`src/lib/progression.ts`), `planFromAnswers` | Always on |
 | Open Banking (TrueLayer) | Current and savings accounts, credit cards, at every UK bank on Open Banking | `api/connect.ts`, `api/_lib/openbanking.ts`, Wealth → Connect your bank | `TRUELAYER_CLIENT_ID`, `TRUELAYER_CLIENT_SECRET` |
+| A statement or screenshot, read by AI | Anything a member can see: a PDF statement, screenshots of a banking, pension or investing app, or text copied from one, read by Claude into accounts and balances that the member checks before adding; nothing sent is kept | `src/app/import.tsx`, `action: 'read'` in `api/connect.ts`, `api/_lib/statements.ts` | `ANTHROPIC_API_KEY` (20 reads a member a day, `STATEMENT_READS_PER_DAY`) |
 | Import from a file | Anything: a CSV exported from another app (an aggregator, a platform, a spreadsheet), or rows pasted in | `src/app/import.tsx`, `parseHoldings` | Always on |
 
 And each balance can still be typed on a pot's page (the web).
@@ -17,15 +18,18 @@ And each balance can still be typed on a pot's page (the web).
 
 The UK has no open finance standard for pensions and investment platforms yet: Open Banking covers payment accounts and cards only.
 Commercial aggregators that reach platforms (Moneyhub, for one) are contracts with a sales process, and the Pensions Dashboards Programme isn't open to consumer apps.
-Until one is chosen, a platform's balance comes from a file or is typed, and Wealth's *Pensions and platforms* counts which platforms members hold (`provider_connect_tapped`) so the first to build is known.
+Until one is chosen, a platform's balance comes from a statement or screenshot read by AI, a file, or is typed, and Wealth's *Pensions and platforms* counts which platforms members hold (`provider_connect_tapped`) so the first to build is known.
 
 ## Open Banking, step by step
 
 1. Wealth → Connect your bank: `POST /api/connect { action: 'start', returnTo }` makes a pending `connections` row with a one-time `state` and answers TrueLayer's consent page.
-2. The member picks their bank and says yes; TrueLayer sends them to `/api/connect?code&state`.
-3. The code is swapped for tokens, the accounts and cards are read with their balances, written into the base plan as `live` pots and debts, and the member goes back to Wealth (`?bank=connected`, or `cancelled`, `failed`, `expired`).
-4. Sync balances now (`action: 'sync'`) reads every linked bank again with its refresh token. Consent lasts 90 days; then the bank asks again (status `expired`).
-5. Unlink (`action: 'remove'`) deletes the row and its tokens; the pots stay as balances the member updates.
+2. The member picks their bank and says yes; TrueLayer sends them to `/api/connect?code&state`, which holds the code on the row and sends them back to Wealth with `?bank=finish&state=` (or `cancelled`, `expired`).
+3. Wealth, signed in, sends `action: 'finish'` with the state: only the member who started it can finish it, so a consent link sent to someone else links nothing. The code is swapped for tokens, the accounts and cards are read with their balances and written into the base plan as `live` pots and debts.
+4. Sync balances now (`action: 'sync'`) reads every linked bank again, one sync at a time (the row is locked); the new refresh token is saved before anything else is read, since TrueLayer's work once. Consent lasts 90 days; then the bank asks again (status `expired`).
+5. Unlink (`action: 'remove'`) deletes the row and its tokens; its accounts (the row's `refs`) stay as balances the member updates.
+
+A member's save of their plan never puts back balances older than a sync wrote (`keepingLive`, run on every plan save in `api/data.ts`): a tab open since before the sync keeps the synced balances.
+An account that goes overdrawn moves from a pot to a debt (a card in credit the other way), never counted in both.
 
 Read-only: the scopes are `info accounts balance cards offline_access`. No transactions are read or kept.
 Tokens live only in `connections`, which `/api/data` lists without them; the member and the dashboard see the bank, its state, how many accounts and when it last synced.
@@ -36,6 +40,13 @@ Tokens live only in `connections`, which `/api/data` lists without them; the mem
 2. Put its client id and secret in Doppler (`apps` project, `prd`, as `CLEARING__TRUELAYER_CLIENT_ID` and `CLEARING__TRUELAYER_CLIENT_SECRET`) and run the sync, never through the chat.
 3. Try it on the sandbox first (`TRUELAYER_ENV=sandbox`, the mock bank's login is `john` / `doe`), then go live: TrueLayer reviews the app before live banks answer.
 4. `/api/health` shows `integrations.banks: true`, Wealth shows Connect your bank, and the privacy policy names TrueLayer.
+
+## Bank marks
+
+Wealth shows each bank's own mark (`assets/banks/`, `src/components/bank-mark.tsx`, matched from an account's provider or name by `bankOf` in `src/lib/finance/banks.ts`): the icons TrueLayer's own consent page shows, and for Starling, Chase, American Express, Wise and N26, which it has none for, their marks from Simple Icons (CC0) on the brand's colour.
+`node scripts/bank-logos.mjs <mono.json>` draws them again; they're bundled, so no bank or logo service hears that someone opened Wealth.
+They're the banks' trade marks, used only to say which bank an account is with.
+Pensions and platforms have no mark here: no source we can use has them, so they're shown by name.
 
 ## The file format
 

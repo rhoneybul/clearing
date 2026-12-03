@@ -28,7 +28,7 @@ export const privacy = (i: Integrations): { heading: string; body: string }[] =>
       i.posthog && 'PostHog, for how the app is used (which screens and features), tied to your account id, never what you write. On the website, counting keeps nothing on your device unless you choose Allow all, which keeps an anonymous id there so your visits join up; change it under Cookie settings at the foot of the home page.',
       i.sentry && 'Sentry, for error reports when something breaks, tied to your account id.',
       i.email && 'Resend, to send you a welcome email and emails about replies.',
-      i.ai && 'Anthropic, whose Claude models answer questions you ask the AI assistant.',
+      i.ai && 'Anthropic, whose Claude models answer questions you ask the AI assistant, and read the statements, screenshots or text you send to add your accounts: what you send is read to list your accounts and balances, then not kept by us.',
       i.google && 'Google, if you sign in with Google: it tells us your name and email address.',
       i.apple && 'Apple, if you sign in with Apple on an iPhone: it tells us your email address (or a private relay address, if you choose to hide yours) and, the first time, your name.',
       i.tapp && 'Tapp, if you install the app through a link someone shared: it tells the app which link that was, so we know who invited you or where you found us. On iPhone it does so only if you allow tracking.',

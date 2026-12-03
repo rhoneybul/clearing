@@ -28,7 +28,9 @@ PostHog's own `$pageview` and `$identify` are sent too.
 | `bank_connect_started` | API, `/api/connect` | Connect your bank asked for (Open Banking) |
 | `bank_connected` | API, `/api/connect` | A bank linked (`accounts`, `cards`: counts only) |
 | `bank_synced` | API, `/api/connect` | Linked banks read again (`banks`, `accounts`, `ok`: counts only) |
-| `accounts_imported` | App, Import | Accounts brought in from a file (`count`, `kinds`; never a name or an amount) |
+| `accounts_imported` | App, Import | Accounts added (`count`, `kinds`, `source`: file, paste or read; never a name or an amount) |
+| `statement_read` | API, `/api/connect` | A statement, screenshot or text read by AI (`files`, `pdf`, `text`, `accounts`: counts and flags only) |
+| `pension_tracing_opened` | App, Wealth | The government's Pension Tracing Service opened |
 | `checked_in` | App, the store | A check-in after practice, and how it felt (`feel`) |
 | `skill_done` | App, the store | A skill on the path done (`skillId`) |
 | `entry_created` | App, the store | A member wrote to the owner or coach |

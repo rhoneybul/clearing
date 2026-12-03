@@ -16,6 +16,10 @@ create table if not exists connections (
   state text unique,
   -- Where the member goes once it's done: the website's Wealth page, or the app's.
   return_to text,
+  -- The bank's answer, held until the member who asked finishes it signed in (so a link sent to someone else links nothing).
+  code text,
+  -- The accounts it brought (their refs in the plan), so unlinking hands exactly those back to the member.
+  refs text[] not null default '{}',
   access_token text,
   access_expires_at timestamptz,
   refresh_token text,
@@ -29,3 +33,11 @@ create table if not exists connections (
 );
 create index if not exists connections_member_idx on connections (member_id, created_at desc);
 alter table connections enable row level security;
+
+-- Statements read by AI (api/connect.ts, action 'read'): when, for the daily limit. Nothing of the statement is kept.
+create table if not exists statement_reads (
+  member_id text not null references accounts (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create index if not exists statement_reads_member_idx on statement_reads (member_id, created_at desc);
+alter table statement_reads enable row level security;
