@@ -16,6 +16,10 @@ import { MediaAttach, MediaPlayer } from '@/components/media';
 import type { PickedMedia } from '@/lib/media';
 import { useStore } from '@/lib/store';
 import { A } from '@/lib/theme';
+import { adults, money, pct, shortMoney } from '@/lib/finance/plan';
+import { lastsToAge, project, successRate } from '@/lib/finance/project';
+import { lagging, netWorth } from '@/lib/finance/wealth';
+import { kindLabel } from '@/lib/finance/providers';
 import { isPro, type Entry } from '@/lib/types';
 
 /** One member: what they wrote (reply to each), and the owner's private notes. */
@@ -79,7 +83,8 @@ export default function Member() {
           />
         </Section>
       )}
-      <Section title="Plan">
+      <MoneyPlan memberId={user.id} />
+      <Section title="Pro">
         <Panel>
           <AText>
             {pro ? (user.planSource === 'stripe' ? 'Pro, paid through Stripe' : 'Pro, given by you') : 'Free'}
@@ -294,5 +299,38 @@ function SkillNote({ id, title, at, note }: { id: string; title: string; at: str
         <AButton label="Send note" kind="secondary" onPress={() => noteOnSkill(id, text)} />
       </View>
     </Panel>
+  );
+}
+
+/** The member's base plan and what-ifs as their coach reads them: how likely it is to last, the shortfall years, every pot, and the what-ifs tried. */
+function MoneyPlan({ memberId }: { memberId: string }) {
+  const { db } = useStore();
+  const plans = db.plans.filter((p) => p.memberId === memberId);
+  const base = plans.find((p) => p.kind === 'base');
+  if (!base) return null;
+  const d = base.data;
+  const proj = project(d);
+  const lag = new Set(lagging(d).map((l) => l.pot.id));
+  return (
+    <Section title="Their plan">
+      <AStats>
+        <AStat label="Likely to last" value={pct(successRate(d, 200))} line={`To ${d.assumptions.planToAge}, 200 markets`} />
+        <AStat label="Lasts to" value={lastsToAge(d, proj)} line={proj.firstShortfall ? `Short from ${proj.firstShortfall.year}, ${proj.shortfallYears.length} years` : 'On steady growth'} />
+        <AStat label="Net worth" value={shortMoney(netWorth(d))} line={`${d.pots.length} pots`} />
+        <AStat label="Lifetime tax" value={shortMoney(proj.lifetimeTax)} />
+      </AStats>
+      <Panel>
+        <AText>{adults(d).map((a) => `${a.name}, ${new Date().getFullYear() - a.born}, stopping work at ${a.retireAge}`).join('; ')}</AText>
+        <ARows>
+          {d.pots.map((pot) => (
+            <ARow key={pot.id} title={`${pot.provider} ${kindLabel(pot.kind)}${lag.has(pot.id) ? ' · lagging' : ''}`} line={`${money(pot.balance)}, ${pot.feePct}% a year, updated ${relative(pot.updatedAt).toLowerCase()}`} />
+          ))}
+        </ARows>
+        {plans.filter((p) => p.kind === 'whatif').map((w) => {
+          const wp = project(w.data);
+          return <AMuted key={w.id}>{`What-if: ${w.name}. ${wp.firstShortfall ? `Runs short from ${wp.firstShortfall.year}.` : `Lasts to ${w.data.assumptions.planToAge}.`}`}</AMuted>;
+        })}
+      </Panel>
+    </Section>
   );
 }

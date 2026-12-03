@@ -256,7 +256,7 @@ function localBackend(side: Side): Backend {
     async removeAccount(memberId) {
       const db = await read();
       const mine = <T extends { memberId: string }>(rows: T[]) => rows.filter((r) => r.memberId !== memberId);
-      await write({ ...db, users: db.users.filter((u) => u.id !== memberId), entries: mine(db.entries), scores: mine(db.scores), checkins: mine(db.checkins), progress: mine(db.progress), ai: mine(db.ai), saved: mine(db.saved), devices: mine(db.devices), routes: mine(db.routes) });
+      await write({ ...db, users: db.users.filter((u) => u.id !== memberId), entries: mine(db.entries), scores: mine(db.scores), checkins: mine(db.checkins), progress: mine(db.progress), ai: mine(db.ai), saved: mine(db.saved), devices: mine(db.devices), routes: mine(db.routes), plans: mine(db.plans) });
     },
     signInWithGoogle: off,
     signInWithIdToken: off,
@@ -298,7 +298,7 @@ function localBackend(side: Side): Backend {
     async deleteAccount() {
       const id = await meId();
       const db = await read();
-      await write({ users: db.users.filter((u) => u.id !== id), entries: db.entries.filter((e) => e.memberId !== id), scores: db.scores.filter((s) => s.memberId !== id), checkins: db.checkins.filter((s) => s.memberId !== id), progress: db.progress.filter((s) => s.memberId !== id), ai: db.ai.filter((s) => s.memberId !== id), saved: db.saved.filter((s) => s.memberId !== id), devices: db.devices.filter((s) => s.memberId !== id), routes: db.routes.filter((s) => s.memberId !== id) });
+      await write({ users: db.users.filter((u) => u.id !== id), entries: db.entries.filter((e) => e.memberId !== id), scores: db.scores.filter((s) => s.memberId !== id), checkins: db.checkins.filter((s) => s.memberId !== id), progress: db.progress.filter((s) => s.memberId !== id), ai: db.ai.filter((s) => s.memberId !== id), saved: db.saved.filter((s) => s.memberId !== id), devices: db.devices.filter((s) => s.memberId !== id), routes: db.routes.filter((s) => s.memberId !== id), plans: db.plans.filter((s) => s.memberId !== id) });
       await AsyncStorage.removeItem(ME);
     },
     persist: write,

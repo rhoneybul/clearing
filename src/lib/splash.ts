@@ -11,11 +11,11 @@ import { BOX, markSvg } from './logo';
 import { sessionKey, sideOfPath } from './side';
 
 /**
- * The splash: the brand's ink (`C.ink`) with the mark in white, in light and
+ * The splash: the app's dark ground (`C.bg`) with the mark in white, in light and
  * dark alike. `size` is the mark's width on screen in points: app.json's
  * `imageWidth`, since splash.png is the mark edge to edge.
  */
-export const SPLASH = { background: '#111113', mark: '#FFFFFF', size: 120 } as const;
+export const SPLASH = { background: '#0B0F10', mark: '#FFFFFF', size: 120 } as const;
 
 /**
  * Naz's throb (app/src/components/logoLoader.js): the mark settles to 92%

@@ -16,6 +16,15 @@ PostHog's own `$pageview` and `$identify` are sent too.
 | `onboarding_skipped` | App, `src/app/onboarding.tsx` | Skip, or a step passed by itself (`step`, `reason`: for `notify`, `on`, `blocked` or `unsupported`, or `refused` after Notify me) |
 | `onboarding_finished` | App, `src/app/onboarding.tsx` | A way out of onboarding (`how`: `build` for the end's action, `later`, `account`, or the place they're here for; `step`) |
 | `onboarding_left` | App, `src/app/onboarding.tsx` | Left without finishing: the app or tab closed, or gone elsewhere (`step`) |
+| `plan_created` | App, the store | A plan made: `kind` (`base` or `whatif`) and `changes`, how many changes a what-if makes |
+| `plan_removed` | App, the store | A what-if deleted |
+| `plan_updated` | App, Plan | A change to a plan on the web (`part`: `details`, `timeline`, `assumptions` or `order`) |
+| `whatif_compared` | App, Plan | A what-if put side by side with the base plan (`changes`) |
+| `drawdown_order_saved` | App, Drawdown | A drawdown order saved (`cheaper`: true when it pays less tax than the default) |
+| `tax_position_checked` | App, Tax | An exact tax position worked out (`inTrap`) |
+| `pot_balance_updated` | App, Wealth | A pot added or its balance typed in (`kind` of pot; never an amount) |
+| `advice_booking_requested` | App, Coach | A flat-fee advice session asked for |
+| `provider_connect_tapped` | App, Wealth | Connect tapped on a provider before live sync (`provider`) |
 | `checked_in` | App, the store | A check-in after practice, and how it felt (`feel`) |
 | `skill_done` | App, the store | A skill on the path done (`skillId`) |
 | `entry_created` | App, the store | A member wrote to the owner or coach |

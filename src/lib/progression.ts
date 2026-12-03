@@ -10,14 +10,12 @@ import { APP } from './brand';
 import type { Answers, Onboarding, StepOption, WhyRow } from './onboarding';
 import { creditLine, firstShown, type CreditedPhoto } from './photos';
 
-// fohm:template-content (delete this line once the content below is the coach's own)
-
 export interface Skill {
   id: string;
   title: string;
-  /** Why it matters, in the coach's words. */
+  /** Why it matters, in plain words. */
   why: string;
-  /** What to practise. */
+  /** What to do. */
   drills: string[];
   /** Photos of it, best first: open licence and credit each (src/lib/photos.ts); the first that may be shown leads Home's Up next. */
   photos?: CreditedPhoto[];
@@ -30,63 +28,72 @@ export interface Level {
   skills: Skill[];
 }
 
-/** The levels, in order. Ids are stored on accounts and progress: never rename one that's in use. */
+/**
+ * Clearing's method: the order a planner puts a household's money in. Know
+ * every pot first, then use what the tax system gives, then a plan to 100
+ * that's been tested. Ids are stored on accounts and progress: never rename
+ * one that's in use.
+ */
 export const LEVELS: Level[] = [
   {
-    id: 'start',
-    title: 'Getting started',
-    summary: 'The first things everyone needs, done safely and with confidence.',
+    id: 'gather',
+    title: 'Everything in one place',
+    summary: 'Every pension, ISA and savings account, with what each is worth and what it costs.',
     skills: [
-      { id: 'start-basics', title: 'The basics', why: 'Everything else is built on this.', drills: ['Ten minutes on the fundamentals', 'Repeat until it feels easy'] },
-      { id: 'start-routine', title: 'A routine you keep', why: 'Little and often beats once in a while.', drills: ['Pick three days this week', 'Check in after each one'] },
+      { id: 'gather-pots', title: 'Add every pot', why: 'Old workplace pensions are easy to lose: you can’t plan with money you’ve forgotten.', drills: ['Add each pension, ISA and savings account on Wealth', 'Look up lost pensions with the government’s Pension Tracing Service'] },
+      { id: 'gather-charges', title: 'Know what each costs', why: 'A charge of 1% a year against 0.3% is a large sum over twenty years.', drills: ['Type in each pot’s fund and platform charge', 'Check the lagging pots on Wealth'] },
+      { id: 'gather-cash', title: 'Cash for the unexpected', why: 'A few months’ spending in cash keeps you from selling investments at a bad time.', drills: ['Add your cash savings', 'Aim for three to six months of spending'] },
     ],
   },
   {
-    id: 'building',
-    title: 'Building',
-    summary: 'Turning the basics into something reliable.',
+    id: 'allowances',
+    title: 'Use what the tax system gives',
+    summary: 'The ISA allowance, pension tax relief and the traps around £100,000.',
     skills: [
-      { id: 'building-consistency', title: 'Consistency', why: 'Doing it well most of the time, not once.', drills: ['Five good repetitions in a row', 'Film one and send it in'] },
-      { id: 'building-feedback', title: 'Using feedback', why: 'The fastest way forward is someone who can see what you can’t.', drills: ['Send a clip to your coach', 'Practise the one thing they point out'] },
+      { id: 'allowances-isa', title: 'Use your ISA allowance', why: '£20,000 a year each grows and comes out free of tax.', drills: ['Check what’s left on Tax before 5 April', 'Bed and ISA what sits outside one'] },
+      { id: 'allowances-pension', title: 'Get the pension tax relief', why: 'Relief at your highest rate, and salary sacrifice saves National Insurance too.', drills: ['Check your exact tax position on Tax', 'Ask your employer about salary sacrifice'] },
+      { id: 'allowances-consolidate', title: 'Bring costly pots together', why: 'Fewer pots on lower charges are easier to run and cheaper to hold.', drills: ['See what moving a lagging pot would add by retirement', 'Check for exit fees or guarantees before you move one'] },
     ],
   },
   {
-    id: 'progressing',
-    title: 'Progressing',
-    summary: 'Stretching into harder things, with a plan.',
+    id: 'plan',
+    title: 'A plan to 100',
+    summary: 'Every year ahead, tested against the things that could go wrong.',
     skills: [
-      { id: 'progressing-challenge', title: 'A real challenge', why: 'Growth happens just past comfortable.', drills: ['Choose one stretch goal', 'Break it into three steps'] },
-      { id: 'progressing-review', title: 'Reviewing your progress', why: 'Seeing how far you’ve come keeps you going.', drills: ['Look back at your check-ins', 'Write what has changed'] },
+      { id: 'plan-base', title: 'Build your base plan', why: 'Your family, incomes, spending and goals, year by year, show whether the money lasts.', drills: ['Fill in Details on Plan', 'Put your goals on the timeline'] },
+      { id: 'plan-whatifs', title: 'Test the what-ifs', why: 'Retiring early or a crash in your first year are the risks that matter most.', drills: ['Try Retire at 57 and a 30% crash', 'Compare it side by side with your base plan'] },
+      { id: 'plan-drawdown', title: 'Choose your drawdown order', why: 'Which pot pays first can change the tax you pay over a retirement.', drills: ['Compare orders on Drawdown', 'Save the one that costs least'] },
     ],
   },
 ];
 
-/** The level assessment: each answer points at a level. The last answer chosen to the furthest question wins ties. */
+/** Where they are now: each answer points at a level. */
 export const ASSESSMENT: { id: string; question: string; answers: { label: string; level: string }[] }[] = [
   {
-    id: 'experience',
-    question: 'How much have you done before?',
+    id: 'pots',
+    question: 'Do you know where every pension and ISA is?',
     answers: [
-      { label: 'Never, or only once or twice', level: 'start' },
-      { label: 'A few times, and I know the basics', level: 'building' },
-      { label: 'Regularly, and I want to push on', level: 'progressing' },
+      { label: 'Not really, there are a few old ones', level: 'gather' },
+      { label: 'Yes, and what each one costs', level: 'allowances' },
+      { label: 'Yes, they’re all in order', level: 'plan' },
     ],
   },
   {
-    id: 'confidence',
-    question: 'How confident do you feel?',
+    id: 'planned',
+    question: 'Do you have a plan for when you stop working?',
     answers: [
-      { label: 'Not yet', level: 'start' },
-      { label: 'Getting there', level: 'building' },
-      { label: 'Confident', level: 'progressing' },
+      { label: 'Not yet', level: 'gather' },
+      { label: 'A rough idea', level: 'allowances' },
+      { label: 'A spreadsheet I keep up', level: 'plan' },
     ],
   },
 ];
 
-/** Drills, videos and notes anyone can open, in the coach's order. Links can point at existing content (YouTube, Instagram). */
+/** Notes anyone can open, in the method's order. */
 export const LIBRARY: { id: string; title: string; kind: 'video' | 'drill' | 'note'; body: string; url?: string }[] = [
-  { id: 'welcome', title: 'Welcome, and how this works', kind: 'note', body: 'Check in after you practise, work on the next skills on your path, and send your coach a clip when you want feedback.' },
-  { id: 'warm-up', title: 'A five minute warm-up', kind: 'drill', body: 'Do this before every session.' },
+  { id: 'welcome', title: 'How Clearing works', kind: 'note', body: 'Gather your pots on Wealth, build your plan on Plan, and test the what-ifs. Every number is in today’s money, and the decisions stay yours.' },
+  { id: 'today-money', title: 'Why everything is in today’s money', kind: 'note', body: 'The plan takes inflation out, so £40,000 in 2050 means what £40,000 buys today.' },
+  { id: 'not-advice', title: 'What Clearing is, and isn’t', kind: 'note', body: 'Clearing is a planning tool, not financial advice. When you want advice, book a session with a regulated planner.' },
 ];
 
 export const levelById = (id?: string | null) => LEVELS.find((l) => l.id === id) ?? null;
@@ -131,27 +138,35 @@ export const FEEL: Record<1 | 2 | 3, string> = { 1: 'Too hard', 2: 'About right'
 // (docs/ONBOARDING.md says how; an app with programs ends on one building).
 // ---------------------------------------------------------------------------
 
-/** What a member is here for, a word each: the training first, then the parts of the app that need none (`landing`). */
-export const INTERESTS: StepOption[] = [
-  { id: 'skills', label: 'New skills', icon: 'award' },
-  { id: 'routine', label: 'A routine I keep', icon: 'repeat' },
-  { id: 'confidence', label: 'Confidence', icon: 'smile' },
-  { id: 'feedback', label: 'Feedback', icon: 'message-circle' },
-  { id: 'library', label: 'The library', icon: 'book-open' },
-];
-const TRAINING = ['skills', 'routine', 'confidence', 'feedback'];
-const interestsOf = (a: Answers) => (Array.isArray(a.interests) ? a.interests : []);
-/** The path through the questions is for anyone here for any of the training, or who didn't say. */
-export const wantsTraining = (a: Answers) => !interestsOf(a).length || interestsOf(a).some((i) => TRAINING.includes(i));
+/** No "what are you here for" step (the owner took it out): everyone is here for the plan. */
+export const wantsTraining = (_a: Answers) => true;
 
-/**
- * Why it works, one row per thing they're here for: in the method's own
- * words (each level's first skill and why it matters), never a number the
- * research doesn't give. An app with research writes these from it, each
- * row naming its source (Strawberry Fields' WHY_ROWS).
- */
-export function whyRowsFor(a: Answers): WhyRow[] {
-  return LEVELS.map((l) => l.skills[0]).filter(Boolean).map((s) => ({ id: s.id, icon: 'check-circle', title: s.title, line: s.why }));
+export const HOUSEHOLD: StepOption[] = [
+  { id: 'me', label: 'Just me' },
+  { id: 'partner', label: 'Me and my partner' },
+];
+export const AGE_BANDS: StepOption[] = [
+  { id: '30', label: 'Under 35' },
+  { id: '40', label: '35 to 44' },
+  { id: '50', label: '45 to 54' },
+  { id: '60', label: '55 to 64' },
+  { id: '67', label: '65 or over' },
+];
+export const RETIRE_AGES: StepOption[] = [
+  { id: '57', label: 'At 57', line: 'The earliest most pensions can be taken, from 2028' },
+  { id: '60', label: 'At 60' },
+  { id: '65', label: 'At 65' },
+  { id: '67', label: 'At 67', line: 'The state pension age' },
+  { id: 'unsure', label: 'I’m not sure yet', line: 'We’ll start at 65, and you can test others' },
+];
+
+/** Why it works: the three steps of the method, each in a sentence. */
+export function whyRowsFor(_a: Answers): WhyRow[] {
+  return [
+    { id: 'pots', icon: 'layers', title: 'Every pot in one place', line: 'What each is worth, what it’s grown and what it costs, with the ones lagging behind.' },
+    { id: 'years', icon: 'calendar', title: 'Every year ahead', line: 'Income, spending and tax, year by year to 100, in today’s money.' },
+    { id: 'whatifs', icon: 'git-branch', title: 'Every what-if', line: 'Retire at 57, a crash, a career break: each tested against your base plan.' },
+  ];
 }
 
 const OPENING_PHOTO = (() => {
@@ -172,49 +187,39 @@ export function weekTime(minutes: number): string {
   return `About ${hours} hour${hours === 1 ? '' : 's'} a week`;
 }
 
-const FIRST_DAYS = 3;
-const FIRST_MINUTES = 30;
+const labelOf = (options: StepOption[], id: unknown) => options.find((o) => o.id === id)?.label;
 
 export const ONBOARDING: Onboarding = {
   hello: {
-    lines: ['Want to get better at it, week by week?', 'It’s built a little at a time: the basics first, a routine you keep, and someone who can see what you can’t.', `${APP.name} starts you at your level and shows you what to do next.`],
+    lines: ['What if you could see every pot, and every year ahead, on one page?', 'Your ISAs and pensions together, feeding a plan to 100 you can test.', `${APP.name} does the sums a planner would, and the decisions stay yours.`],
     photo: OPENING_PHOTO,
   },
   steps: [
     { id: 'hello', kind: 'hello', title: 'Welcome' },
-    // The level assessment, a question to a screen: each answer's id is its label, as `assess` reads it.
+    { id: 'household', kind: 'choice', title: 'Who’s in your plan?', line: 'A partner’s pensions, allowances and state pension count too.', options: HOUSEHOLD },
+    { id: 'age', kind: 'choice', title: 'How old are you?', line: 'The plan runs year by year from here to 100.', options: AGE_BANDS },
+    { id: 'retire', kind: 'choice', title: 'When would you like to stop working?', line: 'Your base plan. You can test other ages as what-ifs.', options: RETIRE_AGES },
     ...ASSESSMENT.map((q) => ({ id: q.id, kind: 'choice' as const, title: q.question, options: q.answers.map((x) => ({ id: x.label, label: x.label })) })),
-    { id: 'interests', kind: 'grid', title: 'What are you here for?', line: 'Pick any. We put them first.', options: INTERESTS },
-    { id: 'why', kind: 'why', title: 'How it works', line: 'What you’ll work on, and why it matters:', when: wantsTraining },
-    {
-      id: 'week',
-      kind: 'commit',
-      title: 'How much can you give it?',
-      line: 'Be honest: a routine you keep beats one you don’t.',
-      commit: { days: [2, 3, 4, 5, 6], minutes: [15, 30, 45, 60], firstDays: FIRST_DAYS, firstMinutes: FIRST_MINUTES },
-      after: 'Start where it fits your week. You can change it any time.',
-      when: wantsTraining,
-    },
-    { id: 'notify', kind: 'notify', title: 'Know when there’s something new', line: 'We’ll tell you here when there’s a reply or something new for you.', preview: { title: 'Something new for you', line: 'Open it to see what’s next.' }, when: wantsTraining },
-    { id: 'goal', kind: 'text', title: 'What do you want to get to?', line: 'In a sentence. Optional.', placeholder: 'For example: comfortable at the next level by summer.', when: wantsTraining },
-    { id: 'ready', kind: 'ready', title: 'Where you start', when: wantsTraining },
+    { id: 'why', kind: 'why', title: 'How it works', line: 'Three things, on one page:' },
+    { id: 'notify', kind: 'notify', title: 'Know before 5 April', line: 'We’ll tell you when an allowance is about to run out, or a pot falls behind.', preview: { title: 'ISA allowance', line: '£6,000 left, and 30 days to use it.' } },
+    { id: 'goal', kind: 'text', title: 'What would you do with the time?', line: 'In a sentence. Optional, and only you and your coach see it.', placeholder: 'For example: walk the coast path, and help the kids with a deposit.' },
+    { id: 'ready', kind: 'ready', title: 'Your plan' },
   ],
-  why: (a) => ({ rows: whyRowsFor(a), footnote: 'In the words of the method you’ll follow.' }),
+  why: (a) => ({ rows: whyRowsFor(a), footnote: 'Every number is in today’s money. Clearing is a planning tool, not financial advice.' }),
   ready(a) {
     const level = startingLevel(a);
-    const week = (a.week && typeof a.week === 'object' && !Array.isArray(a.week) ? a.week : {}) as Record<string, number>;
     return {
       photo: OPENING_PHOTO,
       title: `You’ll start at ${level.title}`,
       line: level.summary,
-      facts: [`${week.days ?? FIRST_DAYS} days a week`, `${week.minutes ?? FIRST_MINUTES} minutes a time`],
+      facts: [labelOf(HOUSEHOLD, a.household) ?? 'Just you, for now', `Stopping work: ${(labelOf(RETIRE_AGES, a.retire) ?? 'at 65').replace(/^At /, 'at ')}`],
       upTo: pathFor(level.id, new Set()).next.map((s) => `${s.title}: ${s.why}`),
-      action: 'Start',
-      actionSignedOut: 'Create an account to start',
+      action: 'Build my plan',
+      actionSignedOut: 'Create an account to build it',
     };
   },
-  signUpLine: (a) => `You’ll start at ${startingLevel(a).title} as soon as you’re in.`,
-  landing: (a) => (wantsTraining(a) ? null : '/library'),
+  signUpLine: (a) => `You’ll start at ${startingLevel(a).title}, with your plan ready, as soon as you’re in.`,
+  landing: () => null,
   profile(a) {
     const assessment = assessmentOf(a);
     return {

@@ -19,7 +19,7 @@ import { pushToken } from './push';
 import { tellDownloaded } from './downloaded';
 import { setTappClaimer, startTapp } from './tapp';
 import { captureException, initSentry, setSentryUser } from './sentry';
-import { EMPTY_DB, newId, type AiChat, type Checkin, type DB, type Device, type Entry, type Progress, type Route, type SavedStatus, type Score, type User } from './types';
+import { EMPTY_DB, newId, type AiChat, type Checkin, type DB, type Device, type Entry, type Plan, type Progress, type Route, type SavedStatus, type Score, type User } from './types';
 
 /**
  * App state and its actions. Every action writes through the backend first
@@ -83,6 +83,9 @@ interface Store {
   /** A route planned on the map, new or changed (docs/ROUTES.md). */
   saveRoute(r: Pick<Route, 'name' | 'profile' | 'points' | 'track' | 'straightLegs' | 'distanceM'> & { id?: string }): Promise<void>;
   removeRoute(id: string): Promise<void>;
+  /** A lifetime plan or a what-if, new or changed (src/lib/finance/plan.ts); returns it as saved. */
+  savePlan(p: Pick<Plan, 'name' | 'kind' | 'data'> & Partial<Pick<Plan, 'id' | 'basedOn' | 'changes' | 'saved'>>): Promise<Plan | null>;
+  removePlan(id: string): Promise<void>;
   /** Staff: a written reply, and a video one if given. */
   reply(entryId: string, reply: string, media?: PickedMedia | null): Promise<void>;
   /** Owner only. */
@@ -364,6 +367,32 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         await b().upsertMany('routes', [route]);
         // What kind of route, never where: the profile, how many points and a band for its length.
         track('route_saved', { profile: route.profile, points: route.points.length, distance: distanceBucket(route.distanceM), straightLegs: route.straightLegs.length });
+        await refresh();
+      },
+      async savePlan(input) {
+        if (!me) return null;
+        const now = new Date().toISOString();
+        const old = input.id ? db.plans.find((x) => x.id === input.id) : undefined;
+        const plan: Plan = {
+          id: input.id ?? newId('pln'),
+          memberId: old?.memberId ?? me.id,
+          name: input.name.trim().slice(0, 120) || 'My plan',
+          kind: input.kind,
+          basedOn: input.basedOn ?? old?.basedOn,
+          changes: input.changes ?? old?.changes ?? [],
+          data: input.data,
+          saved: input.saved ?? old?.saved ?? false,
+          createdAt: old?.createdAt ?? now,
+          updatedAt: now,
+        };
+        await b().upsertMany('plans', [plan]);
+        if (!old) track('plan_created', { kind: plan.kind, changes: plan.changes.length });
+        await refresh();
+        return plan;
+      },
+      async removePlan(id) {
+        await b().remove('plans', id);
+        track('plan_removed', {});
         await refresh();
       },
       async removeRoute(id) {

@@ -188,6 +188,22 @@ export const TABLES = {
       ['updatedAt', 'updated_at', 'ts'],
     ]),
   },
+  plans: {
+    table: 'plans',
+    owner: 'member_id',
+    cols: cols([
+      ['id', 'id'],
+      ['memberId', 'member_id'],
+      ['name', 'name'],
+      ['kind', 'kind'],
+      ['basedOn', 'based_on'],
+      ['changes', 'changes', 'json'],
+      ['data', 'data', 'json'],
+      ['saved', 'saved'],
+      ['createdAt', 'created_at', 'ts'],
+      ['updatedAt', 'updated_at', 'ts'],
+    ]),
+  },
   devices: {
     table: 'push_tokens',
     owner: 'member_id',

@@ -15,38 +15,52 @@ import { Platform, useWindowDimensions, type TextStyle, type ViewStyle } from 'r
 
 import { FACES } from './fonts';
 
-/** Etapa's light palette's structure, with the brand's accent. */
+/**
+ * Clearing's dark canvas (the look the owner approved on the app builder,
+ * Dec 2026): the house style's structure (borderless cards a step lighter
+ * than the canvas, hairline rows, the ink pill with an accent disc, the
+ * floating tab bar) drawn dark, with #1FC7B1 marking only what is live or on
+ * track. Shortfall years and the 60% trap are drawn in the soft red, `short`.
+ */
 export const C = {
-  /** The canvas: a cool grouped-list grey, never pure white. */
-  bg: '#EFF2F6',
-  /** Cards, rows, fields, the tab bar: white on the canvas. */
-  surface: '#FFFFFF',
-  /** A raised step on a card: an icon well, an undone day, a pressed row. */
-  raised: '#F3F5F8',
+  /** The canvas: near-black with a green cast, never pure black. */
+  bg: '#0B0F10',
+  /** Cards, rows, fields, the tab bar: a step lighter than the canvas. */
+  surface: '#161C1E',
+  /** A raised step on a card: an icon well, a pressed row. */
+  raised: '#1F272A',
   /** The raised step's older name, kept for screens that still say panel. */
-  panel: '#F3F5F8',
+  panel: '#1F272A',
   /** A segmented control's track, a progress bar's, a photo's ground before it loads. */
-  track: '#E2E7EE',
-  /** The hairline: row dividers, a field's edge, a day tile's edge. */
-  line: '#DEE3EA',
-  border: '#DEE3EA',
-  /** Primary text, and the ink pill's fill: 18.9:1 on white, 16.9:1 on the canvas. */
-  ink: '#111113',
-  /** Secondary text: 8.8:1 on white, 7.9:1 on the canvas. */
-  inkMid: '#464C56',
-  /** Labels, captions, chevrons, placeholders: 5.8:1 on white, 5.2:1 on the canvas. */
-  inkFaint: '#5A6370',
-  /** On ink, or over a photo's shade. */
-  onInk: '#FFFFFF',
-  onInkMid: '#C9CCD1',
-  /** The brand's one colour: the primary pill's disc and what's live now. The wizard writes it; keep 4.5:1 on white. */
-  accent: '#158475',
-  onAccent: '#FFFFFF',
-  /** The accent's pale ground. */
-  accentSoft: '#DCEDEA',
-  danger: '#A63A2B',
+  track: '#273134',
+  /** The hairline: row dividers, a field's edge. */
+  line: '#2A3437',
+  border: '#2A3437',
+  /** Primary text, and the ink pill's fill. */
+  ink: '#F1F5F4',
+  /** Secondary text. */
+  inkMid: '#B9C4C3',
+  /** Labels, captions, chevrons, placeholders. */
+  inkFaint: '#8E9C9B',
+  /** On the ink pill (light), so dark. */
+  onInk: '#0B0F10',
+  onInkMid: '#3B4547',
+  /** Words over a photo's shade, and over the deep band. */
+  onPhoto: '#FFFFFF',
+  onPhotoMid: '#D3DCDB',
+  /** The brand's one colour: what is live or on track. */
+  accent: '#1FC7B1',
+  onAccent: '#0B0F10',
+  /** The accent's pale ground: the scheme's tint. */
+  accentSoft: '#133230',
+  /** The scheme's deep shade: the landing page's band. */
+  deep: '#0F3A36',
+  danger: '#FF8A7A',
+  /** Shortfall years and the 60% trap: a soft red. */
+  short: '#F2766B',
+  shortSoft: '#3A1E1C',
   /** Behind a busy spinner, and the light shade at a photo hero's top. */
-  scrim: 'rgba(17,17,19,0.45)',
+  scrim: 'rgba(11,15,16,0.55)',
 };
 
 /** A token at an alpha, as Etapa's `colors.alpha`: `alpha(C.ink, 0.28)`. */
@@ -109,7 +123,7 @@ const NEEDS_YOU_AMBER = '#F5C451';
 /** The dashboard's graphite, built from the member app's ink and stepping up in tone (Etapa's dark theme). */
 const GRAPHITE = {
   sidebar: '#0B0B0D',
-  bg: C.ink,
+  bg: '#111113',
   surface: '#1C1C20',
   surfaceLight: '#26262B',
   border: '#34343B',
@@ -128,20 +142,20 @@ const accentFill = liftedTo(C.accent, GRAPHITE.surfaceLight, 3);
 export const A = {
   ...GRAPHITE,
   /** 13.5:1 on the lightest surface. */
-  text: C.bg,
+  text: '#EFF2F6',
   /** 9.4:1 on the lightest surface. */
-  textMid: C.onInkMid,
+  textMid: '#C9CCD1',
   /** Labels, captions, placeholders: 5.5:1 on the lightest surface. */
   textFaint: '#9C9CA6',
   /** Action and the page you're on: the accent, lifted to 3:1 on every surface. */
   primary: accentFill,
   /** A label on the action colour: white where it keeps 4.5:1, else ink. */
-  onPrimary: contrast(accentFill, '#FFFFFF') >= 4.5 ? '#FFFFFF' : C.ink,
+  onPrimary: contrast(accentFill, '#FFFFFF') >= 4.5 ? '#FFFFFF' : '#111113',
   /** The accent as text (a link): 4.5:1 on every surface. */
   primaryText: liftedTo(C.accent, GRAPHITE.surfaceLight, 4.5),
   /** What needs the owner, and only that: a clear blue, or amber when the brand's accent is itself a blue. 7:1 or better on every surface. */
   needsYou: hueGap(C.accent, NEEDS_YOU_BLUE) < 45 ? NEEDS_YOU_AMBER : NEEDS_YOU_BLUE,
-  onNeedsYou: C.ink,
+  onNeedsYou: '#111113',
   /** Deleting: a light red, 6.5:1 on every surface. */
   danger: '#FF8A7A',
 };

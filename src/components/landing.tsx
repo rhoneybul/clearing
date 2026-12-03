@@ -76,8 +76,8 @@ export function Landing() {
             <Sink to={C.bg} from={0.4} />
             <View style={{ position: 'absolute', top: 0, left: 0, right: 0, paddingTop: S.lg }}>
               <View style={{ ...page, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Lockup color={APP.heroPhoto ? C.onInk : C.ink} />
-                <FooterLink label="Sign in" onPress={() => go('/sign-in')} color={APP.heroPhoto ? C.onInk : C.ink} />
+                <Lockup color={APP.heroPhoto ? C.onPhoto : C.ink} />
+                <FooterLink label="Sign in" onPress={() => go('/sign-in')} color={APP.heroPhoto ? C.onPhoto : C.ink} />
               </View>
             </View>
           </Photo>
@@ -127,14 +127,14 @@ export function Landing() {
 
         <View style={{ marginTop: wide ? 112 : 72, backgroundColor: DEEP, paddingVertical: wide ? 112 : 64 }}>
           <View style={page}>
-            <Text accessibilityRole="header" aria-level={2} style={[wide ? T.heroWide : T.hero, { color: C.onInk, maxWidth: 760 }]}>
+            <Text accessibilityRole="header" aria-level={2} style={[wide ? T.heroWide : T.hero, { color: C.onPhoto, maxWidth: 760 }]}>
               Why {APP.name}
             </Text>
             <View style={{ flexDirection: wide ? 'row' : 'column', gap: wide ? S.xxxl : S.xxl, marginTop: wide ? 56 : S.xxxl }}>
               {APP.features.map((f) => (
                 <View key={f.title} style={{ flex: wide ? 1 : undefined, gap: S.sm }}>
-                  <Text style={[T.display, { color: C.onInk }]}>{f.title}</Text>
-                  <Text style={[T.body, { color: C.onInkMid }]}>{f.body}</Text>
+                  <Text style={[T.display, { color: C.onPhoto }]}>{f.title}</Text>
+                  <Text style={[T.body, { color: C.onPhotoMid }]}>{f.body}</Text>
                 </View>
               ))}
             </View>
@@ -276,7 +276,7 @@ function ProofPhone({ proof, width }: { proof: ProofScreen; width: number }) {
 /** A phone's outline round a screen: ink at 10pt, 40pt corners, the canvas inside. */
 function PhoneFrame({ width, label, children }: { width: number; label: string; children: React.ReactNode }) {
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={label} style={{ width, height: Math.round(width * 2.05), borderRadius: 40, borderWidth: 10, borderColor: C.ink, backgroundColor: C.bg, overflow: 'hidden' }}>
+    <View accessible accessibilityRole="image" accessibilityLabel={label} style={{ width, height: Math.round(width * 2.05), borderRadius: 40, borderWidth: 10, borderColor: C.raised, backgroundColor: C.bg, overflow: 'hidden' }}>
       <View pointerEvents="none" style={{ flex: 1 }}>
         {children}
       </View>

@@ -12,49 +12,31 @@ The business: I'm a financial planner and adivse on their wealth. This app is mo
 
 ## Platform
 
-Web, iOS and Android from one codebase. Touch-first on a phone: 44pt targets,
-safe areas, nothing that needs hover.
+Web first (the owner's brief), with the same code built for iPhone and Android.
+Modelling (moving, adding and changing anything in a plan) is on the web only; the phone apps show the dashboard and basic insights (owner, Dec 2026).
 
 ## Users
 
-- **Members (primary):** who they are, where they're starting from, and the one job they come to do.
-- **The coach:** who runs it, what they already sell, and what they need to keep up with.
+- **Members (primary):** UK DIY investors, often a couple in their 40s or 50s with several pensions and ISAs, who keep control of their own money and want planning at an adviser's depth without an adviser's percentage. The one job: know whether the money lasts, and what each decision does to it.
+- **The coach:** a UK financial planner (the owner), unnamed in the app ("your coach"). They answer questions, sell flat-fee advice sessions, and see every member's plan on the dashboard.
 
 ## Product Purpose
 
-What changes for a member who uses this, and how you'll know it worked.
+A member sees every pot in one place, a plan to 100 that says how likely it is to last, and the effect of each what-if.
+It's working when members keep their balances current (a balance typed in each month), try what-ifs, and book advice when a decision is big.
 
 ## Positioning
 
-What this is not (the crowded categories next door), and the gap it fills.
-The wedge is usually the relationship (the owner's method, brand and
-community), not the software.
+Not a budgeting app (Emma), not a tracker (Moneyhub), not a US planner with the UK added (ProjectionLab, Boldin), and not adviser software (Voyant).
+The UK planner for DIY investors, with a real UK planner on hand for flat-fee advice (docs/RESEARCH.md).
 
-## Operating Context
+## The rule that keeps it honest
 
-Where and when people use it, and what that means for the screens.
+Every number is in today's money and says it is an estimate, not advice.
+Nobody but the member's coach, a real person, answers them; the app never pretends a person is there.
+Tax is 2025/26, England, Wales and Northern Ireland (src/lib/finance/tax.ts), and changes each April.
 
-## Capabilities and Constraints
+## Out of scope, for now
 
-The skeleton's scope, what's deliberately out of scope for now (what the
-owner said it doesn't do, in their words), what's paid, and what must never
-happen.
-
-## Brand Commitments
-
-The brand is the owner's own (their logo, colours and voice; their artwork in
-`assets/brand/`, never redrawn by hand). No emoji. Must not look
-AI-generated or generic. The apps the owner likes the feel of, from
-DESIGN.md's references.
-
-## Evidence on Hand
-
-What's real (the owner's bio, offering, content, audience numbers) and what's
-placeholder. No testimonials, numbers or outcomes may be invented.
-
-## Product Principles
-
-1. **One thing to do now.** A member always knows the next step.
-2. **Meet people where they are.** Start them at their level, not at zero.
-3. **The coach is real.** AI can help between sessions; the human is one tap away and sees everything.
-4. **Feel over fake numbers.** How it went beats vanity metrics.
+- Live balances from providers: Connect is shown and counted, and the balance is typed in until an aggregator is chosen.
+- Scottish tax bands, defined benefit pensions as their own kind, and annuities.

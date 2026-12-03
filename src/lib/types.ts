@@ -1,5 +1,6 @@
 /** The shapes of every record the app keeps. Field names match TABLES in api/_lib/db.ts. */
 import type { OnboardingRecord } from './onboarding';
+import type { PlanDoc } from './finance/plan';
 import type { LngLat, Profile } from './routes';
 
 export type Role = 'member' | 'coach' | 'owner';
@@ -155,6 +156,26 @@ export interface Route {
   updatedAt: string;
 }
 
+/**
+ * A lifetime plan (src/lib/finance/plan.ts): the base plan, or a what-if
+ * made from it with its changes, each a whole document of its own.
+ */
+export interface Plan {
+  id: string;
+  memberId: string;
+  name: string;
+  kind: 'base' | 'whatif';
+  /** The plan a what-if was made from. */
+  basedOn?: string;
+  /** The changes a what-if started from (src/lib/finance/whatif.ts). */
+  changes: string[];
+  data: PlanDoc;
+  /** A what-if the member kept: it comes back on Home. */
+  saved?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** Everything the signed-in person can see. A new collection needs its place here and in EMPTY_DB. */
 export interface DB {
   users: User[];
@@ -166,8 +187,9 @@ export interface DB {
   saved: Saved[];
   devices: Device[];
   routes: Route[];
+  plans: Plan[];
 }
 
-export const EMPTY_DB: DB = { users: [], entries: [], scores: [], checkins: [], progress: [], ai: [], saved: [], devices: [], routes: [] };
+export const EMPTY_DB: DB = { users: [], entries: [], scores: [], checkins: [], progress: [], ai: [], saved: [], devices: [], routes: [], plans: [] };
 
 export const newId = (prefix: string) => `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;

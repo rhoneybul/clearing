@@ -279,7 +279,7 @@ function Dots({ at, of, align = 'center' }: { at: number; of: number; align?: 'c
 function SkipButton({ onPress, label, over, hidden }: { onPress: () => void; label: string; over?: boolean; hidden?: boolean }) {
   return (
     <Pressable onPress={onPress} disabled={hidden} accessibilityElementsHidden={hidden} importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'} accessibilityRole="button" accessibilityLabel={label} hitSlop={6} style={({ pressed }) => ({ minHeight: 44, minWidth: 52, paddingHorizontal: S.md, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: over ? alpha(C.ink, 0.45) : 'transparent', opacity: hidden ? 0 : pressed ? 0.7 : 1 })}>
-      <Text style={{ fontFamily: F.semibold, fontSize: 15, color: over ? C.onInk : C.ink }}>Skip</Text>
+      <Text style={{ fontFamily: F.semibold, fontSize: 15, color: over ? C.onPhoto : C.ink }}>Skip</Text>
     </Pressable>
   );
 }
@@ -344,7 +344,7 @@ function useTallest(count: number) {
 /** The opening photo's credit, the landing page's way: white over the photo, at its foot just above the fade, linked to its file page. */
 function PhotoCredit({ photo }: { photo: NonNullable<typeof FLOW.hello.photo> }) {
   const text = (
-    <Text numberOfLines={1} style={{ fontFamily: F.regular, fontSize: 12, lineHeight: 16, color: C.onInk, textDecorationLine: photo.credited ? 'underline' : 'none', textShadowColor: alpha(C.ink, 0.6), textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } }}>
+    <Text numberOfLines={1} style={{ fontFamily: F.regular, fontSize: 12, lineHeight: 16, color: C.onPhoto, textDecorationLine: photo.credited ? 'underline' : 'none', textShadowColor: alpha(C.ink, 0.6), textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } }}>
       Photo: {photo.credit}
     </Text>
   );

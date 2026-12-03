@@ -4,6 +4,7 @@ import { stepById, type OnboardingRecord, type OnboardingStep } from './onboardi
 import { FEEL, HOW_THEY_LEFT, ONBOARDING, levelById, skillById } from './progression';
 import { routeLine } from './routes';
 import { savedTitle } from './saves';
+import { money, type PlanDoc } from './finance/plan';
 import type { DB, User } from './types';
 
 /**
@@ -12,7 +13,7 @@ import type { DB, User } from './types';
  * (AGENTS.md: the owner sees everything a member does). Plain logic, tested
  * in Node (tests/activity.test.ts).
  */
-export type ActivityKind = 'entry' | 'checkin' | 'progress' | 'ai' | 'score' | 'saved' | 'route' | 'joined';
+export type ActivityKind = 'entry' | 'checkin' | 'progress' | 'ai' | 'score' | 'saved' | 'route' | 'plan' | 'joined';
 
 export const ACTIVITY_KINDS: { id: ActivityKind; label: string }[] = [
   { id: 'entry', label: 'Messages and clips' },
@@ -22,6 +23,7 @@ export const ACTIVITY_KINDS: { id: ActivityKind; label: string }[] = [
   { id: 'score', label: 'Games played' },
   { id: 'saved', label: 'Saves and plans' },
   { id: 'route', label: 'Routes' },
+  { id: 'plan', label: 'Plans and what-ifs' },
   { id: 'joined', label: 'New members' },
 ];
 
@@ -106,8 +108,25 @@ export function activity(db: DB): ActivityItem[] {
       text: routeLine(r),
       href: `/admin/people/${r.memberId}`,
     });
+  for (const p of db.plans)
+    out.push({
+      id: `plan-${p.id}`,
+      at: p.updatedAt,
+      memberId: p.memberId,
+      kind: 'plan',
+      title: p.kind === 'base' ? `${p.createdAt === p.updatedAt ? 'Started' : 'Updated'} their plan` : `${p.saved ? 'Saved' : 'Tried'} a what-if: “${p.name}”`,
+      text: planLine(p.data),
+      href: `/admin/people/${p.memberId}`,
+    });
   for (const s of db.saved) out.push({ id: `saved-${s.id}`, at: s.updatedAt, memberId: s.memberId, kind: 'saved', title: savedTitle(s), href: `/admin/people/${s.memberId}` });
   return out.sort((a, b) => b.at.localeCompare(a.at));
+}
+
+/** A plan in a line for the feed: who's in it, how many pots and what they hold. */
+export function planLine(d: PlanDoc): string {
+  const people = d.people.filter((x) => !x.child).map((x) => `${x.name} retiring at ${x.retireAge}`).join(', ');
+  const total = d.pots.reduce((s, x) => s + x.balance, 0);
+  return [people, d.pots.length ? `${d.pots.length} pot${d.pots.length === 1 ? '' : 's'}, ${money(total)}` : 'no pots yet'].filter(Boolean).join('; ');
 }
 
 /** How someone came to join, for the feed: through a member's invite, or a /go/<channel> link (Tapp). */
@@ -206,6 +225,18 @@ export const ADMIN_SEES: { [C in Collection]: Record<FieldOf<C>, string> } = {
     status: 'Activity (on their list, going, done)',
     createdAt: 'Member page → Saves and plans',
     updatedAt: 'Activity (sort order); member page → Saves and plans',
+  },
+  plans: {
+    id: 'Key',
+    memberId: 'Activity; member page → Plan',
+    name: 'Activity; member page → Plan (each what-if by name)',
+    kind: 'Activity (plan or what-if); member page → Plan',
+    basedOn: 'Member page → Plan (a what-if beside its base)',
+    changes: 'Member page → Plan (what a what-if changed)',
+    data: 'Member page → Plan (their people, pots, spending, success rate and shortfall years); Activity (in a line)',
+    saved: 'Activity (Saved a what-if); member page → Plan',
+    createdAt: 'Activity (Started their plan)',
+    updatedAt: 'Activity (sort order); member page → Plan',
   },
   devices: {
     id: 'Key',

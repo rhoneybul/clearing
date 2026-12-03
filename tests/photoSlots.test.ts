@@ -17,7 +17,7 @@ test('Home: the member’s own photo by the greeting, and the goal they train fo
   assert.ok(greeting > 0 && avatar > greeting && avatar - greeting < 400, 'the avatar sits beside the greeting');
   assert.match(home, /size=\{(5[6-9]|[6-9]\d)\}/, 'prominent: 56pt or more');
   assert.match(home, /<GoalCard \/>/);
-  assert.match(home, /function GoalCard[\s\S]*currentGoal\([\s\S]*savedPhotos\([\s\S]*<PhotoCard[^>]*credit=\{photo\}/, 'the goal’s photo, with its credit inside the card');
+  assert.match(home, /function GoalCard[\s\S]*<PhotoCard[\s\S]*credit=\{photo\}/, 'the goal’s photo, with its credit inside the card');
 });
 
 test('Account: the member’s photo, large, with a way to change it', () => {
@@ -30,7 +30,7 @@ test('the landing page leads with a photo slot, credited, and lists it on /credi
   const landing = src('components/landing.tsx');
   assert.ok(landing.indexOf('APP.heroPhoto?.url') < landing.indexOf('{APP.tagline}'), 'the photo comes before the headline in the page');
   assert.match(landing, /<CreditLink photo=\{APP\.heroPhoto\}/);
-  assert.match(src('lib/brand.ts'), /heroPhoto: undefined as CreditedPhoto \| undefined/);
+  assert.match(src('lib/brand.ts'), /heroPhoto: PHOTOS\.clearing as CreditedPhoto \| undefined/);
   assert.match(src('lib/credits.ts'), /APP\.heroPhoto/);
 });
 

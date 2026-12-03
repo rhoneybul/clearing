@@ -19,8 +19,8 @@ const db: DB = {
     { id: 'e2', memberId: 'm', title: 'Second', reply: 'Nice', createdAt: '2026-01-04T00:00:00Z', updatedAt: '2026-01-04T00:00:00Z' },
   ],
   scores: [{ id: 's1', memberId: 'm', game: 'catch-the-dot', points: 42, seconds: 30, createdAt: '2026-01-05T00:00:00Z' }],
-  checkins: [{ id: 'c1', memberId: 'm', date: '2026-01-07', skillId: 'start-basics', minutes: 20, feel: 1, note: 'Struggled', createdAt: '2026-01-07T00:00:00Z' }],
-  progress: [{ id: 'p1', memberId: 'm', skillId: 'start-basics', doneAt: '2026-01-08T00:00:00Z', createdAt: '2026-01-08T00:00:00Z' }],
+  checkins: [{ id: 'c1', memberId: 'm', date: '2026-01-07', skillId: 'gather-pots', minutes: 20, feel: 1, note: 'Struggled', createdAt: '2026-01-07T00:00:00Z' }],
+  progress: [{ id: 'p1', memberId: 'm', skillId: 'gather-pots', doneAt: '2026-01-08T00:00:00Z', createdAt: '2026-01-08T00:00:00Z' }],
   ai: [{ id: 'a1', memberId: 'm', question: 'How do I start?', answer: 'Like this.', createdAt: '2026-01-06T00:00:00Z' }],
   devices: [],
 };
@@ -41,11 +41,11 @@ test('an entry without a reply, and a check-in that felt too hard, need the owne
 });
 
 test('check-ins, skills got and the assessment show in Activity', () => {
-  const byId = Object.fromEntries(activity({ ...db, users: db.users.map((u) => (u.id === 'm' ? { ...u, level: 'start', goal: 'Get going', assessedAt: '2026-01-02T01:00:00Z' } : u)) }).map((i) => [i.id, i]));
-  assert.equal(byId['checkin-c1'].title, 'Practised “The basics” for 20 min: too hard');
+  const byId = Object.fromEntries(activity({ ...db, users: db.users.map((u) => (u.id === 'm' ? { ...u, level: 'gather', goal: 'Get going', assessedAt: '2026-01-02T01:00:00Z' } : u)) }).map((i) => [i.id, i]));
+  assert.equal(byId['checkin-c1'].title, 'Practised “Add every pot” for 20 min: too hard');
   assert.equal(byId['checkin-c1'].text, 'Struggled');
-  assert.equal(byId['progress-p1'].title, 'Got “The basics”');
-  assert.equal(byId['assessed-m'].title, 'Started at “Getting started”');
+  assert.equal(byId['progress-p1'].title, 'Got “Add every pot”');
+  assert.equal(byId['assessed-m'].title, 'Started at “Everything in one place”');
   assert.equal(byId['assessed-m'].text, 'Goal: Get going');
 });
 

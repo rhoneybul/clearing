@@ -84,9 +84,32 @@ const WALK = [
             await page.waitForURL(/home/);
           },
         ],
-        ['path', async (page) => page.getByRole('tab', { name: 'Path' }).click()],
-        ['library', async (page) => page.getByRole('tab', { name: 'Library' }).click()],
-        ['checkin', async (page) => page.goto(`${BASE}/checkin`)],
+        [
+          'pot',
+          async (page) => {
+            await page.goto(`${BASE}/pot?id=new`);
+            await page.getByLabel('Balance today (£)').fill('148900');
+            await page.getByLabel('Who it’s with').fill('Vanguard UK');
+            await page.getByLabel('Paid in a year (£, with any employer’s share)').fill('14000');
+          },
+        ],
+        [
+          'wealth',
+          async (page) => {
+            await page.getByRole('button', { name: 'Add the pot' }).click();
+            await page.waitForURL(/wealth/);
+          },
+        ],
+        ['plan', async (page) => page.getByRole('tab', { name: 'Plan' }).click()],
+        ['plan-details', async (page) => page.getByRole('tab', { name: 'Details' }).click()],
+        ['plan-timeline', async (page) => page.getByRole('tab', { name: 'Timeline' }).click()],
+        ['whatif', async (page) => page.goto(`${BASE}/plan?view=whatif`)],
+        ['drawdown', async (page) => page.goto(`${BASE}/drawdown`)],
+        ['tax', async (page) => page.goto(`${BASE}/tax`)],
+        ['tax-position', async (page) => page.goto(`${BASE}/tax?view=position`)],
+        ['coach', async (page) => page.goto(`${BASE}/coach`)],
+        ['home-after', async (page) => page.goto(`${BASE}/home`)],
+        ['path', async (page) => page.goto(`${BASE}/path`)],
       ]
     : KIND === 'game'
       ? [['game', async (page) => page.goto(`${BASE}/game`)]]

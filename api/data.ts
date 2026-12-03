@@ -49,6 +49,7 @@ const READS: Record<Collection, (db: postgres.Sql, a: Actor) => Promise<Row[]>> 
   saved: (db, a) => scoped(db, a, 'saved', 'created_at desc'),
   devices: (db, a) => scoped(db, a, 'push_tokens', 'created_at desc'),
   routes: (db, a) => scoped(db, a, 'routes', 'updated_at desc'),
+  plans: (db, a) => scoped(db, a, 'plans', 'updated_at desc'),
 };
 
 /** What a member may write in each collection (the owner may write anything). */
@@ -69,6 +70,8 @@ const MEMBER_WRITES: Record<Collection, 'profile' | 'own rows' | 'add only' | 'n
   devices: 'own rows',
   // Routes the member planned on the map (docs/ROUTES.md): theirs to add, change and remove.
   routes: 'own rows',
+  // Their lifetime plan and what-ifs (src/lib/finance/plan.ts): theirs to add, change and remove.
+  plans: 'own rows',
 };
 const PROFILE_FIELDS = ['name', 'level', 'assessment', 'goal', 'assessed_at', 'photo_path', 'onboarding'];
 /** Fields on a member's own rows that only the staff (the owner, their coach) write. */
@@ -83,6 +86,7 @@ const MEMBER_ONLY: Partial<Record<Collection, string[]>> = {
   progress: ['member_id', 'skill_id', 'done_at', 'created_at'],
   saved: ['member_id', 'kind', 'item_id', 'status', 'created_at', 'updated_at'],
   routes: ['member_id', 'name', 'profile', 'points', 'track', 'straight_legs', 'distance_m', 'created_at', 'updated_at'],
+  plans: ['member_id', 'name', 'kind', 'based_on', 'changes', 'data', 'saved', 'created_at', 'updated_at'],
 };
 
 const setFrom = (columns: string[]) => columns.filter((k) => k !== 'id').map((k) => `"${k}" = excluded."${k}"`).join(', ');
@@ -149,6 +153,17 @@ function checkRoutes(c: Collection, records: Row[]) {
   }
 }
 
+/** A plan is a document the planner can read: people, pots and the rest as lists, and no bigger than a plan needs to be. */
+function checkPlans(c: Collection, records: Row[]) {
+  if (c !== 'plans') return;
+  const lists = ['people', 'incomes', 'expenses', 'pots', 'events'];
+  for (const r of records) {
+    const d = r.data;
+    const ok = typeof r.name === 'string' && r.name.trim().length > 0 && r.name.length <= 120 && ['base', 'whatif'].includes(r.kind) && d && typeof d === 'object' && lists.every((k) => Array.isArray(d[k]) && d[k].length <= 200) && JSON.stringify(d).length <= 400_000;
+    if (!ok) throw new HttpError(400, 'That plan didn’t look right. Try saving it again.');
+  }
+}
+
 async function memberWrites(db: postgres.Sql, actor: Actor, c: Collection, records: Row[], rows: Row[]) {
   const rule = MEMBER_WRITES[c];
   if (rule === 'nothing') throw new HttpError(403, 'Only the owner can change that');
@@ -210,6 +225,7 @@ export const POST = handle(async (req) => {
   const before = c === 'entries' ? await db`select id, reply, reply_media_path from entries where id in ${db(rows.map((r) => r.id))}` : [];
   checkMedia(actor, c, records);
   checkRoutes(c, records);
+  checkPlans(c, records);
   if (isOwner(actor)) await ownerWrites(db, c, rows);
   else if (actor.role === 'coach') await coachWrites(db, actor, c, rows);
   else await memberWrites(db, actor, c, records, rows);

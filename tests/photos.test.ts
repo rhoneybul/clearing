@@ -5,6 +5,8 @@ import { test } from 'node:test';
 import { creditSections } from '../src/lib/credits';
 import { canShow, creditLine, firstShown, showable } from '../src/lib/photos';
 import { LEVELS } from '../src/lib/progression';
+import { APP } from '../src/lib/brand';
+import { PHOTOS } from '../src/lib/finance/photos';
 import { PHOTO_PX, centreSquare, isLocalPhoto, scaleSteps } from '../src/lib/photoSize';
 
 const photo = (licence: string, credit = 'Jane Doe / Wikimedia Commons') => ({ url: 'https://upload.wikimedia.org/x.jpg', page: 'https://commons.wikimedia.org/wiki/File:X.jpg', caption: 'A view', credit, licence });
@@ -34,7 +36,8 @@ test('the first photo that may be shown leads', () => {
 });
 
 test('the credits list every photo the path shows, and nothing it doesn’t', () => {
-  const shown = LEVELS.flatMap((l) => l.skills.flatMap((s) => showable(s.photos ?? [])));
+  const hero = showable(APP.heroPhoto ? [APP.heroPhoto] : []);
+  const shown = [...hero, ...showable(Object.values(PHOTOS).filter((p) => p !== APP.heroPhoto)), ...LEVELS.flatMap((l) => l.skills.flatMap((s) => showable(s.photos ?? [])))];
   const credited = creditSections().flatMap((s) => s.photos.map((p) => p.photo));
   assert.deepEqual(credited, shown);
   assert.ok(credited.every(canShow));

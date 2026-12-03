@@ -11,7 +11,7 @@ export interface Tab {
   href: string;
   label: string;
   /** A Feather icon's name (@expo/vector-icons): drawn icons, never emoji or glyphs. */
-  icon: 'home' | 'trending-up' | 'book-open' | 'play' | 'user';
+  icon: 'home' | 'trending-up' | 'book-open' | 'play' | 'user' | 'pie-chart' | 'message-circle';
   /** Other routes that sit under this tab. */
   also?: string[];
 }
@@ -19,10 +19,10 @@ export interface Tab {
 /** Every tab, by kind: four at most, so each label fits on a phone. Add yours here. */
 export const TAB_ROUTES: Record<Kind, Tab[]> = {
   coaching: [
-    { href: '/home', label: 'Home', icon: 'home' },
-    { href: '/path', label: 'Path', icon: 'trending-up' },
-    { href: '/library', label: 'Library', icon: 'book-open' },
-    { href: '/account', label: 'You', icon: 'user', also: ['/credits'] },
+    { href: '/home', label: 'Home', icon: 'home', also: ['/drawdown', '/tax', '/account', '/credits'] },
+    { href: '/wealth', label: 'Wealth', icon: 'pie-chart', also: ['/pot'] },
+    { href: '/plan', label: 'Plan', icon: 'trending-up' },
+    { href: '/coach', label: 'Coach', icon: 'message-circle', also: ['/path', '/library', '/write'] },
   ],
   app: [
     { href: '/home', label: 'Home', icon: 'home' },

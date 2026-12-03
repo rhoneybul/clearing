@@ -22,6 +22,13 @@ review compares with them. fohm-scaffold's new-app skill makes it and links it
 here, with the date it was approved. A new flow is added to its canvas first.
 
 <!-- fohm:prototype -->
+[Clearing's prototype](https://www.fohm.io/app-builder/submissions/13d88cfdba6d85a3c4c006b9acd60783/prototype) on the Fohm app builder, approved with the owner's notes on 3 Dec 2026 (docs/PROTOTYPE.md).
+
+Built to it, with these differences, each a decision taken (Dec 2026):
+- Four tabs, not five (the kit's limit, so each label fits on a phone): Home, Wealth, Plan, Coach; Tax opens from Home's chips and rows.
+- Space Grotesk and DM Sans (the house faces) in place of the prototype's Nunito; the prototype's dark canvas, surfaces and accent #1FC7B1 kept (`C` in src/lib/theme.ts).
+- The owner's notes: no "What are you here for" or "Your total" in onboarding, and modelling (moving, adding and changing) on the web only; the phone apps show the dashboard and insights (`canModel`, src/lib/canModel.ts).
+- The mark is still the template's placeholder ring until the owner picks the arch.
 
 ## References
 

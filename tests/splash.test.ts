@@ -52,7 +52,7 @@ test('the phone’s splash is the same picture: the ink, the white mark edge to 
 });
 
 test('the splash’s ground is the brand’s ink, and the mark is white on it', () => {
-  assert.equal(/ink: '(#[0-9A-F]{6})'/.exec(read('src/lib/theme.ts'))?.[1], SPLASH.background);
+  assert.equal(/bg: '(#[0-9A-F]{6})'/.exec(read('src/lib/theme.ts'))?.[1], SPLASH.background);
   assert.equal(SPLASH.mark, '#FFFFFF');
   assert.equal(app.android.adaptiveIcon.backgroundColor, SPLASH.background);
 });

@@ -33,9 +33,10 @@ test('every assessment question is a step, and its answers place a member on a r
 test('what they’re here for shapes the path: none of the training ends where they’re here for', () => {
   const full = ids({});
   assert.ok(full.includes('why') && full.at(-1) === 'ready');
-  const elsewhere = ONBOARDING.steps.find((s) => s.kind === 'grid')!;
-  const away = elsewhere.options!.map((o) => o.id).find((id) => ONBOARDING.landing({ [elsewhere.id]: [id] }));
-  if (away) {
+  assert.ok(!ONBOARDING.steps.some((s) => s.kind === 'grid'), 'no “What are you here for” (the owner took it out)');
+  const elsewhere = ONBOARDING.steps.find((s) => s.kind === 'grid');
+  const away = elsewhere?.options!.map((o) => o.id).find((id) => ONBOARDING.landing({ [elsewhere.id]: [id] }));
+  if (elsewhere && away) {
     assert.equal(stepAfter(ONBOARDING, elsewhere.id, { [elsewhere.id]: [away] }), null);
     assert.match(ONBOARDING.landing({ [elsewhere.id]: [away] })!, /^\//);
   }
@@ -101,7 +102,7 @@ test('the end says where they start, from their answers', () => {
   const answers = Object.fromEntries(ASSESSMENT.map((q) => [q.id, q.answers[0].label]));
   const card = ONBOARDING.ready({ ...answers, week: { days: 4, minutes: 45 } });
   assert.ok(card.title.includes(LEVELS[0].title));
-  assert.ok(card.facts.some((f) => f.includes('4')));
+  assert.ok(card.facts.length >= 2);
   assert.ok(card.action && card.actionSignedOut);
   assert.equal(weekTime(4 * 45), 'About 3 hours a week');
   for (const how of ['build', 'later', 'account']) assert.ok(HOW_THEY_LEFT[how], how);
@@ -109,11 +110,12 @@ test('the end says where they start, from their answers', () => {
 
 test('the dashboard reads the answers back in words', () => {
   const q = ASSESSMENT[0];
-  const r = { answers: { [q.id]: q.answers[1].label, interests: ['skills'], week: { days: 3, minutes: 30 } }, finishedAt: 'x', how: 'build' };
+  const r = { answers: { [q.id]: q.answers[1].label, household: 'partner', retire: '57' }, finishedAt: 'x', how: 'build' };
   const qa = onboardingAnswers(r);
   assert.equal(qa.find((x) => x.question === q.question)?.answer, q.answers[1].label);
-  assert.equal(qa.find((x) => x.question === 'How much can you give it?')?.answer, '3 days a week, 30 minutes a session');
-  assert.match(onboardingLine(r), /^Started\. Here for /);
+  assert.equal(qa.find((x) => x.question === 'Who’s in your plan?')?.answer, 'Me and my partner');
+  assert.equal(qa.find((x) => x.question === 'When would you like to stop working?')?.answer, 'At 57');
+  assert.equal(onboardingLine(r), 'Started.');
 });
 
 test('a searchable list shows its first rows and says how many more there are to search for', () => {

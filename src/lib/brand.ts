@@ -1,3 +1,4 @@
+import { PHOTOS } from './finance/photos';
 import type { CreditedPhoto } from './photos';
 
 /** A store the iOS or Android app is in: its listing's address. */
@@ -19,7 +20,7 @@ export interface LandingScreen {
  */
 export const APP = {
   name: 'Clearing',
-  tagline: 'Check their ISA and pension values in one place.',
+  tagline: 'Every pot, and every year ahead, on one page.',
   /** What the app calls the people who use it, and the person who runs it. */
   memberWord: 'member',
   ownerWord: 'coach',
@@ -41,13 +42,13 @@ export const APP = {
    * `src/lib/photos.ts` asks (the owner's own with `permission`); shown under
    * it and on /credits. Until there is one, the slot shows a clean stand-in.
    */
-  heroPhoto: undefined as CreditedPhoto | undefined,
+  heroPhoto: PHOTOS.clearing as CreditedPhoto | undefined,
   /**
    * One or two sentences under the tagline, and the page's description for
    * search and shared links (140 to 160 characters reads best): what the app
    * does, for whom, in plain words.
    */
-  description: 'What this app does, for whom, and what changes for them once they use it, in a sentence or two of plain words.',
+  description: 'Your ISAs and pensions in one place, feeding a lifetime plan you control: cashflow to 100, what-ifs, drawdown and exact UK tax. Built for DIY investors.',
   /**
    * The stores the iOS and Android apps are in, once they are: the landing
    * page then leads with a pill to each, and the web app is a quiet link
@@ -56,9 +57,9 @@ export const APP = {
   stores: [] as StoreListing[],
   /** How it works, in three steps, on the landing page. */
   steps: [
-    { title: 'Tell it where you are', body: 'A few questions about where you are now and what you want from it.' },
-    { title: 'Follow your path', body: 'A step at a time, at your level, on your phone or laptop.' },
-    { title: 'See what changed', body: 'Everything you do is kept, so you can see how far you have come.' },
+    { title: 'Gather your pots', body: 'Your ISAs, SIPPs and workplace pensions in one list, with what each has grown and what each costs.' },
+    { title: 'Build your lifetime plan', body: 'Your family, incomes, spending and goals, year by year to 100, with the tax worked out the UK way.' },
+    { title: 'Test the what-ifs', body: 'Retire at 57, a crash, a career break: each a plan of its own, side by side with your base plan.' },
   ],
   /**
    * Real screenshots for the landing page's Inside the app and the hero's
@@ -70,9 +71,9 @@ export const APP = {
   screens: [] as LandingScreen[],
   /** The landing page's three reasons to sign up. */
   features: [
-    { title: 'Start in a minute', body: 'Create an account and you are in. Nothing to install on the web.' },
-    { title: 'On your phone and laptop', body: 'The same account on the web, iPhone and Android.' },
-    { title: 'A real person behind it', body: 'Everything you do reaches the people who run it, and they reply.' },
+    { title: 'Planning at an adviser’s depth', body: 'Lifetime cashflow, stress tests, drawdown order and tax, the way a planner models it.' },
+    { title: 'The decisions stay yours', body: 'No adviser in the middle and no 1% a year. You change the plan, and it answers.' },
+    { title: 'A real planner when you want one', body: 'Ask your coach, a UK financial planner, or book flat-fee advice for a single session.' },
   ],
   /**
    * What kind of product this is:

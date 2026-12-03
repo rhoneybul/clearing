@@ -21,7 +21,7 @@
         "foregroundImage": "./assets/icon/adaptive-icon.png",
         "monochromeImage": "./assets/icon/adaptive-icon-monochrome.png",
         "backgroundImage": "./assets/icon/adaptive-icon-background.png",
-        "backgroundColor": "#111113"
+        "backgroundColor": "#0B0F10"
       }
     },
     "web": {
@@ -40,10 +40,10 @@
           "image": "./assets/icon/splash.png",
           "imageWidth": 120,
           "resizeMode": "contain",
-          "backgroundColor": "#111113",
+          "backgroundColor": "#0B0F10",
           "dark": {
             "image": "./assets/icon/splash.png",
-            "backgroundColor": "#111113"
+            "backgroundColor": "#0B0F10"
           }
         }
       ],
