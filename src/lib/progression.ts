@@ -9,6 +9,8 @@
 import { APP } from './brand';
 import type { Answers, Onboarding, StepOption, WhyRow } from './onboarding';
 import { creditLine, firstShown, type CreditedPhoto } from './photos';
+import { STARTING_ASSETS, holdingsFromAnswer } from './finance/accounts';
+import { money } from './finance/plan';
 
 export interface Skill {
   id: string;
@@ -199,26 +201,32 @@ export const ONBOARDING: Onboarding = {
     { id: 'household', kind: 'choice', title: 'Who’s in your plan?', line: 'A partner’s pensions, allowances and state pension count too.', options: HOUSEHOLD },
     { id: 'age', kind: 'choice', title: 'How old are you?', line: 'The plan runs year by year from here to 100.', options: AGE_BANDS },
     { id: 'retire', kind: 'choice', title: 'When would you like to stop working?', line: 'Your base plan. You can test other ages as what-ifs.', options: RETIRE_AGES },
-    ...ASSESSMENT.map((q) => ({ id: q.id, kind: 'choice' as const, title: q.question, options: q.answers.map((x) => ({ id: x.label, label: x.label })) })),
-    { id: 'why', kind: 'why', title: 'How it works', line: 'Three things, on one page:' },
-    { id: 'notify', kind: 'notify', title: 'Know before 5 April', line: 'We’ll tell you when an allowance is about to run out, or a pot falls behind.', preview: { title: 'ISA allowance', line: '£6,000 left, and 30 days to use it.' } },
-    { id: 'goal', kind: 'text', title: 'What would you do with the time?', line: 'In a sentence. Optional, and only you and your coach see it.', placeholder: 'For example: walk the coast path, and help the kids with a deposit.' },
+    {
+      id: 'assets',
+      kind: 'amounts',
+      title: 'What do you have?',
+      line: 'Rough totals are fine. Fill in what you hold and leave the rest: you can connect your bank or import a file next.',
+      amounts: STARTING_ASSETS,
+    },
     { id: 'ready', kind: 'ready', title: 'Your plan' },
   ],
   why: (a) => ({ rows: whyRowsFor(a), footnote: 'Every number is in today’s money. Clearing is a planning tool, not financial advice.' }),
   ready(a) {
     const level = startingLevel(a);
+    const held = holdingsFromAnswer(a.assets);
+    const owed = held.filter((h) => h.kind === 'mortgage' || h.kind === 'debt').reduce((s, h) => s + h.balance, 0);
+    const worth = held.reduce((s, h) => s + h.balance, 0) - 2 * owed;
     return {
       photo: OPENING_PHOTO,
-      title: `You’ll start at ${level.title}`,
-      line: level.summary,
-      facts: [labelOf(HOUSEHOLD, a.household) ?? 'Just you, for now', `Stopping work: ${(labelOf(RETIRE_AGES, a.retire) ?? 'at 65').replace(/^At /, 'at ')}`],
+      title: held.length ? `${money(worth)} to start from` : 'Your plan, ready to fill in',
+      line: held.length ? 'Your net worth from what you told us. Connect your bank or import a file to make it exact.' : level.summary,
+      facts: [labelOf(HOUSEHOLD, a.household) ?? 'Just you, for now', `Stopping work: ${(labelOf(RETIRE_AGES, a.retire) ?? 'at 65').replace(/^At /, 'at ')}`, ...(held.length ? [`${held.length} ${held.length === 1 ? 'thing' : 'things'} you hold`] : [])],
       upTo: pathFor(level.id, new Set()).next.map((s) => `${s.title}: ${s.why}`),
       action: 'Build my plan',
       actionSignedOut: 'Create an account to build it',
     };
   },
-  signUpLine: (a) => `You’ll start at ${startingLevel(a).title}, with your plan ready, as soon as you’re in.`,
+  signUpLine: () => 'Your plan is built from your answers as soon as you’re in.',
   landing: () => null,
   profile(a) {
     const assessment = assessmentOf(a);

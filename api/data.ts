@@ -50,6 +50,8 @@ const READS: Record<Collection, (db: postgres.Sql, a: Actor) => Promise<Row[]>> 
   devices: (db, a) => scoped(db, a, 'push_tokens', 'created_at desc'),
   routes: (db, a) => scoped(db, a, 'routes', 'updated_at desc'),
   plans: (db, a) => scoped(db, a, 'plans', 'updated_at desc'),
+  // Their banks linked through Open Banking: the columns TABLES lists, never a token.
+  connections: (db, a) => scoped(db, a, 'connections', 'created_at desc'),
 };
 
 /** What a member may write in each collection (the owner may write anything). */
@@ -72,6 +74,8 @@ const MEMBER_WRITES: Record<Collection, 'profile' | 'own rows' | 'add only' | 'n
   routes: 'own rows',
   // Their lifetime plan and what-ifs (src/lib/finance/plan.ts): theirs to add, change and remove.
   plans: 'own rows',
+  // Made, synced and removed only through /api/connect, which holds the bank's tokens.
+  connections: 'nothing',
 };
 const PROFILE_FIELDS = ['name', 'level', 'assessment', 'goal', 'assessed_at', 'photo_path', 'onboarding'];
 /** Fields on a member's own rows that only the staff (the owner, their coach) write. */

@@ -311,6 +311,7 @@ function MoneyPlan({ memberId }: { memberId: string }) {
   const d = base.data;
   const proj = project(d);
   const lag = new Set(lagging(d).map((l) => l.pot.id));
+  const banks = db.connections.filter((c) => c.memberId === memberId && c.status !== 'pending');
   return (
     <Section title="Their plan">
       <AStats>
@@ -323,9 +324,22 @@ function MoneyPlan({ memberId }: { memberId: string }) {
         <AText>{adults(d).map((a) => `${a.name}, ${new Date().getFullYear() - a.born}, stopping work at ${a.retireAge}`).join('; ')}</AText>
         <ARows>
           {d.pots.map((pot) => (
-            <ARow key={pot.id} title={`${potName(pot)}${lag.has(pot.id) ? ', lagging' : ''}`} line={`${money(pot.balance)}, ${pot.feePct}% a year, updated ${relative(pot.updatedAt).toLowerCase()}`} />
+            <ARow key={pot.id} title={`${potName(pot)}${lag.has(pot.id) ? ', lagging' : ''}`} line={`${money(pot.balance)}, ${pot.feePct}% a year, ${pot.source === 'live' ? 'from their bank' : pot.ref?.startsWith('file:') ? 'imported' : 'typed in'}, updated ${relative(pot.updatedAt).toLowerCase()}`} />
+          ))}
+          {(d.debts ?? []).map((x) => (
+            <ARow key={x.id} title={`${x.label} (owed)`} line={`${money(x.balance)}, ${x.source === 'live' ? 'from their bank' : 'imported'}, updated ${relative(x.updatedAt).toLowerCase()}`} />
           ))}
         </ARows>
+        {banks.length ? (
+          <>
+            <AMuted>Connected banks (Open Banking)</AMuted>
+            <ARows>
+              {banks.map((c) => (
+                <ARow key={c.id} title={c.bank || 'A bank'} line={`${c.accounts} accounts, ${c.status === 'active' ? `synced ${relative(c.lastSyncedAt).toLowerCase()}` : c.status === 'expired' ? 'needs reconnecting' : 'last sync failed'}${c.consentExpiresAt ? `, consent until ${new Date(c.consentExpiresAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''}`} />
+              ))}
+            </ARows>
+          </>
+        ) : null}
         {plans.filter((p) => p.kind === 'whatif').map((w) => {
           const wp = project(w.data);
           return <AMuted key={w.id}>{`What-if: ${w.name}. ${wp.firstShortfall ? `Runs short from ${wp.firstShortfall.year}.` : `Lasts to ${w.data.assumptions.planToAge}.`}`}</AMuted>;

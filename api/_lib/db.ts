@@ -204,6 +204,22 @@ export const TABLES = {
       ['updatedAt', 'updated_at', 'ts'],
     ]),
   },
+  connections: {
+    table: 'connections',
+    owner: 'member_id',
+    cols: cols([
+      ['id', 'id'],
+      ['memberId', 'member_id'],
+      ['provider', 'provider'],
+      ['bank', 'bank'],
+      ['status', 'status'],
+      ['accounts', 'accounts'],
+      ['consentExpiresAt', 'consent_expires_at', 'ts'],
+      ['lastSyncedAt', 'last_synced_at', 'ts'],
+      ['createdAt', 'created_at', 'ts'],
+      ['updatedAt', 'updated_at', 'ts'],
+    ]),
+  },
   devices: {
     table: 'push_tokens',
     owner: 'member_id',

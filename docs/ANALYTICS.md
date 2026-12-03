@@ -25,6 +25,10 @@ PostHog's own `$pageview` and `$identify` are sent too.
 | `pot_balance_updated` | App, Wealth | A pot added or its balance typed in (`kind` of pot; never an amount) |
 | `advice_booking_requested` | App, Coach | A flat-fee advice session asked for |
 | `provider_connect_tapped` | App, Wealth | Connect tapped on a provider before live sync (`provider`) |
+| `bank_connect_started` | API, `/api/connect` | Connect your bank asked for (Open Banking) |
+| `bank_connected` | API, `/api/connect` | A bank linked (`accounts`, `cards`: counts only) |
+| `bank_synced` | API, `/api/connect` | Linked banks read again (`banks`, `accounts`, `ok`: counts only) |
+| `accounts_imported` | App, Import | Accounts brought in from a file (`count`, `kinds`; never a name or an amount) |
 | `checked_in` | App, the store | A check-in after practice, and how it felt (`feel`) |
 | `skill_done` | App, the store | A skill on the path done (`skillId`) |
 | `entry_created` | App, the store | A member wrote to the owner or coach |

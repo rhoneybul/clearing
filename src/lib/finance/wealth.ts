@@ -26,7 +26,8 @@ export function yearGrowth(pot: Pot, today: Date = new Date()): number | null {
 
 export const invested = (p: PlanDoc) => p.pots.filter((x) => x.kind !== 'cash').reduce((s, x) => s + x.balance, 0);
 export const cash = (p: PlanDoc) => p.pots.filter((x) => x.kind === 'cash').reduce((s, x) => s + x.balance, 0);
-export const netWorth = (p: PlanDoc) => invested(p) + cash(p) + p.home.value - p.home.mortgage;
+export const owed = (p: PlanDoc) => (p.debts ?? []).reduce((s, x) => s + x.balance, 0);
+export const netWorth = (p: PlanDoc) => invested(p) + cash(p) + p.home.value - p.home.mortgage - owed(p);
 
 /** What the household spends in a year now, living costs and the mortgage. */
 export function annualSpend(p: PlanDoc, year = new Date().getFullYear()): number {
@@ -103,9 +104,15 @@ export function consolidationGain(p: PlanDoc, from: Pot, into: Pot, years: numbe
 }
 
 /** One line per pot for the Wealth list: "via AJ Bell, updated 06:12" or "typed in 3 Dec". */
-export function sourceLine(pot: Pot, today: Date = new Date()): string {
-  const at = new Date(pot.updatedAt);
-  const sameDay = at.toDateString() === today.toDateString();
-  const when = sameDay ? at.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  return pot.source === 'live' ? `via ${pot.provider}, updated ${when}` : `${pot.provider}, updated ${when}`;
+/** When, briefly: a time today ("09:30"), else a day ("3 Dec"). */
+export function whenLine(iso: string, today: Date = new Date()): string {
+  const at = new Date(iso);
+  return at.toDateString() === today.toDateString() ? at.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}
+
+export function sourceLine(pot: Pick<Pot, 'updatedAt' | 'source' | 'provider' | 'ref'>, today: Date = new Date()): string {
+  const when = whenLine(pot.updatedAt, today);
+  if (pot.source === 'live') return `via ${pot.provider || 'your bank'}, updated ${when}`;
+  if (pot.ref?.startsWith('file:')) return `Imported${pot.provider ? ` from ${pot.provider}` : ''}, updated ${when}`;
+  return `${pot.provider || 'Typed in'}, updated ${when}`;
 }

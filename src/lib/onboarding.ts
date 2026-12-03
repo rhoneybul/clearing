@@ -51,9 +51,10 @@ export const offered = (options: StepOption[] | undefined, answers: Answers) => 
  *  - commit: days a week and minutes a session, and the time that comes to
  *  - notify: asks to send a notification, only where the device can be asked now
  *  - text: words typed, optional (never sent to analytics)
+ *  - amounts: a money field for each of `amounts`, any left empty (analytics hears which were filled in, never an amount)
  *  - ready: the end: what they get, and the way into it
  */
-export type StepKind = 'hello' | 'choice' | 'multi' | 'grid' | 'why' | 'date' | 'measure' | 'commit' | 'notify' | 'text' | 'ready';
+export type StepKind = 'hello' | 'choice' | 'multi' | 'grid' | 'why' | 'date' | 'measure' | 'commit' | 'notify' | 'text' | 'amounts' | 'ready';
 
 export interface OnboardingStep {
   /** Stable: the answer's key, the URL's ?step= and the funnel's step. Never rename one that's in use. */
@@ -73,6 +74,8 @@ export interface OnboardingStep {
   describe?: (iso: string) => string;
   /** measure: how long the timer runs, what's counted, and how to do it. */
   measure?: { seconds: number; unit: string; how: string; max: number };
+  /** amounts: the things asked about, an amount each (Clearing's: what they have, src/lib/finance/accounts.ts). */
+  amounts?: { id: string; label: string; line?: string }[];
   /** commit: the choices, and where they start. */
   commit?: { days: number[]; minutes: number[]; firstDays: number; firstMinutes: number };
   /** A line the step must show (safety copy): above a searchable list, so it's read before a tap moves on; under the rest. */
@@ -178,13 +181,26 @@ export function searched(options: StepOption[], query: string): { shown: StepOpt
 export const moreLine = (more: number, items?: string) => `${more} more${items ? ` ${items}` : ''}: search to find them`;
 
 /** Kinds whose answer is a choice of the app's own ids, safe to count; the rest (a date, a number, words) send only that they were answered. */
-const COUNTED: StepKind[] = ['choice', 'multi', 'grid', 'commit'];
+const COUNTED: StepKind[] = ['choice', 'multi', 'grid', 'commit', 'amounts'];
+
+/** Which amounts were filled in, by id: never the amounts themselves. */
+export function amountsHeld(answer: Answer | undefined): string[] {
+  if (!answer || typeof answer !== 'object' || Array.isArray(answer)) return [];
+  return Object.entries(answer)
+    .filter(([, v]) => Number(v) > 0)
+    .map(([k]) => k)
+    .sort();
+}
 
 /** What an answer tells analytics: ids and enums, never a date, a number measured or anything typed. */
 export function answerProperties(step: OnboardingStep, answer: Answer | undefined): Record<string, string | number | boolean> {
   const base = { step: step.id };
   if (answer === undefined || !COUNTED.includes(step.kind)) return base;
   if (step.count) return { ...base, ...step.count(answer) };
+  if (step.kind === 'amounts') {
+    const held = amountsHeld(answer);
+    return { ...base, answer: held.join('+') || 'none', count: held.length };
+  }
   if (Array.isArray(answer)) return { ...base, answer: answer.join('+') || 'none', count: answer.length };
   if (typeof answer === 'object') return { ...base, ...answer };
   return { ...base, answer: String(answer) };

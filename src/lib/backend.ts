@@ -46,10 +46,12 @@ export interface Integrations {
   tapp: { authToken: string; tappToken: string } | null;
   /** Maps (Mapbox): the public token the route map draws with (docs/ROUTES.md). */
   maps: { token: string } | null;
+  /** Open Banking (TrueLayer, docs/CONNECTIONS.md): whether members can link their banks and cards. */
+  banks: boolean;
   /** The feature flags the team flips in PostHog, by the name the code uses (FLAGS in api/_lib/flags.ts, docs/FLAGS.md); a flag not here is off (flagOn in src/lib/flags.ts). */
   flags: Record<string, boolean>;
 }
-export const NO_INTEGRATIONS: Integrations = { billing: null, posthog: null, sentry: null, email: false, ai: false, google: false, apple: false, push: false, slack: false, tapp: null, maps: null, flags: {} };
+export const NO_INTEGRATIONS: Integrations = { billing: null, posthog: null, sentry: null, email: false, ai: false, google: false, apple: false, push: false, slack: false, tapp: null, maps: null, banks: false, flags: {} };
 
 /** The private Storage bucket for members' and coaches' videos, photos and voice notes. */
 export const MEDIA_BUCKET = 'member-media';
@@ -77,6 +79,10 @@ export interface Backend {
   ask(question: string): Promise<AiChat>;
   /** The points joined by the roads, for the route map (api/route.ts): each leg on a road, or straight with why. */
   snapRoute(points: LngLat[], profile: Profile): Promise<Snapped>;
+  /** Open Banking (api/connect.ts): the bank's consent page to send the member to, a sync of every bank linked, and unlinking one. */
+  connectBank(returnTo: string): Promise<string>;
+  syncBanks(): Promise<{ line: string }>;
+  removeBank(id: string): Promise<void>;
   /** Uploads a video, photo or voice note into the caller's own folder; returns its path. */
   uploadMedia(media: PickedMedia): Promise<string>;
   /** A link that plays a file for the next hour (if the caller may see it). */
@@ -148,6 +154,9 @@ function apiBackend(auth: SupabaseClient, integrations: Integrations, side: Side
     setPlan: async (memberId, plan) => void (await request('/api/accounts', { method: 'POST', body: JSON.stringify({ action: 'plan', memberId, plan }) })),
     ask: async (question) => (await request<{ chat: AiChat }>('/api/ai', { method: 'POST', body: JSON.stringify({ question }) })).chat,
     snapRoute: (points, profile) => request<Snapped>('/api/route', { method: 'POST', body: JSON.stringify({ points, profile }) }),
+    connectBank: async (returnTo) => (await request<{ url: string }>('/api/connect', { method: 'POST', body: JSON.stringify({ action: 'start', returnTo }) })).url,
+    syncBanks: () => request<{ line: string }>('/api/connect', { method: 'POST', body: JSON.stringify({ action: 'sync' }) }),
+    removeBank: async (id) => void (await request('/api/connect', { method: 'POST', body: JSON.stringify({ action: 'remove', id }) })),
     async uploadMedia(media) {
       const { data } = await auth.auth.getUser();
       if (!data.user) throw new Error('Sign in first');
@@ -240,6 +249,9 @@ function localBackend(side: Side): Backend {
     billing: off,
     ask: off,
     snapRoute: off,
+    connectBank: off,
+    syncBanks: off,
+    removeBank: off,
     uploadMedia: off,
     mediaUrl: off,
     removeMedia: async () => {},
@@ -256,7 +268,7 @@ function localBackend(side: Side): Backend {
     async removeAccount(memberId) {
       const db = await read();
       const mine = <T extends { memberId: string }>(rows: T[]) => rows.filter((r) => r.memberId !== memberId);
-      await write({ ...db, users: db.users.filter((u) => u.id !== memberId), entries: mine(db.entries), scores: mine(db.scores), checkins: mine(db.checkins), progress: mine(db.progress), ai: mine(db.ai), saved: mine(db.saved), devices: mine(db.devices), routes: mine(db.routes), plans: mine(db.plans) });
+      await write({ ...db, users: db.users.filter((u) => u.id !== memberId), entries: mine(db.entries), scores: mine(db.scores), checkins: mine(db.checkins), progress: mine(db.progress), ai: mine(db.ai), saved: mine(db.saved), devices: mine(db.devices), routes: mine(db.routes), plans: mine(db.plans), connections: mine(db.connections) });
     },
     signInWithGoogle: off,
     signInWithIdToken: off,
@@ -298,7 +310,7 @@ function localBackend(side: Side): Backend {
     async deleteAccount() {
       const id = await meId();
       const db = await read();
-      await write({ users: db.users.filter((u) => u.id !== id), entries: db.entries.filter((e) => e.memberId !== id), scores: db.scores.filter((s) => s.memberId !== id), checkins: db.checkins.filter((s) => s.memberId !== id), progress: db.progress.filter((s) => s.memberId !== id), ai: db.ai.filter((s) => s.memberId !== id), saved: db.saved.filter((s) => s.memberId !== id), devices: db.devices.filter((s) => s.memberId !== id), routes: db.routes.filter((s) => s.memberId !== id), plans: db.plans.filter((s) => s.memberId !== id) });
+      await write({ users: db.users.filter((u) => u.id !== id), entries: db.entries.filter((e) => e.memberId !== id), scores: db.scores.filter((s) => s.memberId !== id), checkins: db.checkins.filter((s) => s.memberId !== id), progress: db.progress.filter((s) => s.memberId !== id), ai: db.ai.filter((s) => s.memberId !== id), saved: db.saved.filter((s) => s.memberId !== id), devices: db.devices.filter((s) => s.memberId !== id), routes: db.routes.filter((s) => s.memberId !== id), plans: db.plans.filter((s) => s.memberId !== id), connections: db.connections.filter((s) => s.memberId !== id) });
       await AsyncStorage.removeItem(ME);
     },
     persist: write,

@@ -216,6 +216,8 @@ export default function Onboarding() {
       return <NotifyStep {...props} />;
     case 'text':
       return <TextStep {...props} />;
+    case 'amounts':
+      return <AmountsStep {...props} />;
     default:
       return <ReadyStep {...props} />;
   }
@@ -626,6 +628,50 @@ function TextStep({ walk }: StepProps) {
     <StepScreen walk={walk} foot={<Button label="Continue" onPress={() => (text.trim() ? walk.answer(text.trim()) : walk.skip())} />}>
       <TextInput value={text} onChangeText={setText} multiline maxLength={1000} placeholder={walk.step.placeholder} placeholderTextColor={C.inkFaint} accessibilityLabel={walk.step.title} style={[fieldStyle(), { minHeight: 140, textAlignVertical: 'top' }]} />
       {walk.step.note ? <Text style={T.small}>{walk.step.note}</Text> : null}
+    </StepScreen>
+  );
+}
+
+/** An amount for each thing asked about, any left empty: Clearing's "What do you have?". */
+function AmountsStep({ walk }: StepProps) {
+  const items = walk.step.amounts ?? [];
+  const was = walk.answers[walk.step.id];
+  const start = was && typeof was === 'object' && !Array.isArray(was) ? (was as Record<string, number>) : {};
+  // Shown as it's typed with thousands marked ("45,019"): rough totals, whole pounds.
+  const shown = (v: string) => {
+    const digits = v.replace(/\D/g, '').slice(0, 10);
+    return digits ? Number(digits).toLocaleString('en-GB') : '';
+  };
+  const [typed, setTyped] = useState<Record<string, string>>(() => Object.fromEntries(items.map((i) => [i.id, start[i.id] ? shown(String(start[i.id])) : ''])));
+  const values = Object.fromEntries(
+    items.flatMap((i) => {
+      const n = Number((typed[i.id] ?? '').replace(/\D/g, ''));
+      return n > 0 ? [[i.id, n]] : [];
+    }),
+  );
+  const any = Object.keys(values).length > 0;
+  return (
+    <StepScreen walk={walk} foot={<Button label={any ? 'Continue' : 'I’ll add them later'} kind={any ? 'primary' : 'secondary'} onPress={() => (any ? walk.answer(values) : walk.skip())} />}>
+      <Card style={{ gap: 0, paddingVertical: S.xs }}>
+        {items.map((i, n) => (
+          <View key={i.id} style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, paddingVertical: S.sm, borderTopWidth: n ? 1 : 0, borderTopColor: C.line }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={T.bodyStrong}>{i.label}</Text>
+              {i.line ? <Text style={T.small}>{i.line}</Text> : null}
+            </View>
+            <TextInput
+              value={typed[i.id]}
+              onChangeText={(v) => setTyped((t) => ({ ...t, [i.id]: shown(v) }))}
+              keyboardType="number-pad"
+              inputMode="numeric"
+              placeholder="£0"
+              placeholderTextColor={C.inkFaint}
+              accessibilityLabel={`${i.label}, in pounds`}
+              style={[fieldStyle(), { width: 128, textAlign: 'right', fontVariant: ['tabular-nums'] }]}
+            />
+          </View>
+        ))}
+      </Card>
     </StepScreen>
   );
 }

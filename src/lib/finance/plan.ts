@@ -69,6 +69,19 @@ export interface Pot {
   source: 'manual' | 'live';
   /** Balances over time, for growth and the lagging check: one a month at most. */
   history: { date: string; balance: number }[];
+  /** The account it came from, when it came from one (src/lib/finance/accounts.ts): an import or a sync updates the pot with its ref. */
+  ref?: string;
+}
+
+/** What's owed besides the mortgage: a credit card, a loan. Counted off net worth. */
+export interface Debt {
+  id: string;
+  label: string;
+  provider: string;
+  balance: number;
+  updatedAt: string;
+  source: 'manual' | 'live';
+  ref?: string;
 }
 
 export interface TimelineEvent {
@@ -121,6 +134,8 @@ export interface PlanDoc {
   expenses: Expense[];
   pots: Pot[];
   home: Home;
+  /** Cards and loans; plans saved before there were debts have none. */
+  debts?: Debt[];
   events: TimelineEvent[];
   crashes: Crash[];
   assumptions: Assumptions;

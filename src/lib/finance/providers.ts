@@ -1,8 +1,10 @@
 /**
  * The providers members hold pots with, for the Wealth list and the pot form.
- * Live sync (Connect) is off until an aggregator is chosen and its key set:
- * until then a tap is counted (`provider_connect_tapped`) and the balance is
- * typed in. Never a provider's own logo: their name only.
+ * Banks and cards connect through Open Banking (api/connect.ts, off until its
+ * keys are set); investment platforms and pensions have no open API in the UK
+ * yet, so their balances come from a file (src/app/import.tsx) or are typed.
+ * A tap on a platform with no way in is counted (`provider_connect_tapped`).
+ * Never a provider's own logo: their name only.
  */
 export const PROVIDERS = [
   { id: 'aj-bell', name: 'AJ Bell' },
@@ -26,7 +28,7 @@ export const POT_KINDS = [
   { id: 'cash', label: 'Cash' },
 ] as const;
 
-/** A pot's name in a list: cash by its own label, the rest by provider and kind ("AJ Bell SIPP"). */
-export const potName = (p: { kind: string; label: string; provider: string }) => (p.kind === 'cash' ? p.label : `${p.provider} ${kindLabel(p.kind)}`);
+/** A pot's name in a list: cash, and a pot from an account, by its own label; the rest by provider and kind ("AJ Bell SIPP"). */
+export const potName = (p: { kind: string; label: string; provider: string; ref?: string }) => (p.kind === 'cash' || p.ref || !p.provider.trim() ? p.label : `${p.provider} ${kindLabel(p.kind)}`);
 
 export const kindLabel = (k: string) => POT_KINDS.find((x) => x.id === k)?.label ?? k;

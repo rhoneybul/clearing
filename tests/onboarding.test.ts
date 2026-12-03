@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import { onboardingAnswers, onboardingLine } from '../src/lib/activity';
 import { SEARCH_SHOWN, answerProperties, asksAtOpen, dotsAt, endOf, freshWaiting, mergedRecord, moreLine, offered, positionOf, searched, skipProperties, stepAfter, stepBefore, stepById, stepsFor, toggled, typedDate, WAITING_HOURS, type Answers } from '../src/lib/onboarding';
-import { ASSESSMENT, HOW_THEY_LEFT, LEVELS, ONBOARDING, assess, levelById, weekTime } from '../src/lib/progression';
+import { HOW_THEY_LEFT, ONBOARDING, weekTime } from '../src/lib/progression';
 
 const ids = (a: Answers) => stepsFor(ONBOARDING, a).map((s) => s.id);
 const step = (id: string) => stepById(ONBOARDING, id)!;
@@ -20,27 +20,20 @@ test('the steps: unique ids, the opening first with the key value as a question,
   for (const s of ONBOARDING.steps.filter((x) => x.kind === 'commit')) assert.ok(s.commit, `${s.id} says its choices`);
 });
 
-test('every assessment question is a step, and its answers place a member on a real level', () => {
-  for (const q of ASSESSMENT) assert.ok(step(q.id), q.id);
-  const answers = Object.fromEntries(ASSESSMENT.map((q) => [q.id, q.answers.at(-1)!.label]));
-  const p = ONBOARDING.profile!({ ...answers, goal: '  Run a 10k  ' });
-  assert.equal(p.level, assess(answers));
-  assert.ok(levelById(p.level));
-  assert.equal(p.goal, 'Run a 10k');
+test('the questions are who they are and what they have: no “What are you here for”, nothing about how organised they are', () => {
+  assert.deepEqual(ids({}), ['hello', 'household', 'age', 'retire', 'assets', 'ready']);
+  assert.ok(!ONBOARDING.steps.some((s) => s.kind === 'grid'), 'no “What are you here for” (the owner took it out)');
+  assert.equal(ONBOARDING.landing({}), null);
+  const p = ONBOARDING.profile!({ goal: '  Walk the coast path  ' });
+  assert.equal(p.goal, 'Walk the coast path');
   assert.deepEqual(ONBOARDING.profile!({}), {});
 });
 
-test('what they’re here for shapes the path: none of the training ends where they’re here for', () => {
-  const full = ids({});
-  assert.ok(full.includes('why') && full.at(-1) === 'ready');
-  assert.ok(!ONBOARDING.steps.some((s) => s.kind === 'grid'), 'no “What are you here for” (the owner took it out)');
-  const elsewhere = ONBOARDING.steps.find((s) => s.kind === 'grid');
-  const away = elsewhere?.options!.map((o) => o.id).find((id) => ONBOARDING.landing({ [elsewhere.id]: [id] }));
-  if (elsewhere && away) {
-    assert.equal(stepAfter(ONBOARDING, elsewhere.id, { [elsewhere.id]: [away] }), null);
-    assert.match(ONBOARDING.landing({ [elsewhere.id]: [away] })!, /^\//);
-  }
-  assert.equal(ONBOARDING.landing({}), null);
+test('what they have: an amount for each kind, never an amount sent to analytics', () => {
+  const s = step('assets');
+  assert.equal(s.kind, 'amounts');
+  assert.ok(s.amounts!.some((x) => x.id === 'isa') && s.amounts!.some((x) => x.id === 'mortgage'));
+  assert.deepEqual(answerProperties(s, { isa: 45019, cash: 2000, workplace: 0 }), { step: 'assets', answer: 'cash+isa', count: 2 });
 });
 
 test('steps walk forward and back, and the dots count only the questions', () => {
@@ -98,21 +91,20 @@ test('a typed date is real and in the future', () => {
   assert.ok('problem' in typedDate('1', '1', '2020', today));
 });
 
-test('the end says where they start, from their answers', () => {
-  const answers = Object.fromEntries(ASSESSMENT.map((q) => [q.id, q.answers[0].label]));
-  const card = ONBOARDING.ready({ ...answers, week: { days: 4, minutes: 45 } });
-  assert.ok(card.title.includes(LEVELS[0].title));
-  assert.ok(card.facts.length >= 2);
+test('the end says what they start from, from their answers', () => {
+  const card = ONBOARDING.ready({ household: 'me', retire: '60', assets: { isa: 45000, cash: 5000, home: 300000, mortgage: 200000 } });
+  assert.equal(card.title, '£150,000 to start from');
+  assert.ok(card.facts.includes('Stopping work: at 60'));
+  assert.equal(ONBOARDING.ready({}).title, 'Your plan, ready to fill in');
   assert.ok(card.action && card.actionSignedOut);
   assert.equal(weekTime(4 * 45), 'About 3 hours a week');
   for (const how of ['build', 'later', 'account']) assert.ok(HOW_THEY_LEFT[how], how);
 });
 
 test('the dashboard reads the answers back in words', () => {
-  const q = ASSESSMENT[0];
-  const r = { answers: { [q.id]: q.answers[1].label, household: 'partner', retire: '57' }, finishedAt: 'x', how: 'build' };
+  const r = { answers: { household: 'partner', retire: '57', assets: { isa: 45019, cash: 0 } }, finishedAt: 'x', how: 'build' };
   const qa = onboardingAnswers(r);
-  assert.equal(qa.find((x) => x.question === q.question)?.answer, q.answers[1].label);
+  assert.equal(qa.find((x) => x.question === 'What do you have?')?.answer, 'Stocks and Shares ISAs £45,019');
   assert.equal(qa.find((x) => x.question === 'Who’s in your plan?')?.answer, 'Me and my partner');
   assert.equal(qa.find((x) => x.question === 'When would you like to stop working?')?.answer, 'At 57');
   assert.equal(onboardingLine(r), 'Started.');
@@ -130,10 +122,8 @@ test('a searchable list shows its first rows and says how many more there are to
   assert.equal(moreLine(4), '4 more: search to find them');
 });
 
-test('sign-up with answers waiting says where they start once they’re in', () => {
-  const answers = Object.fromEntries(ASSESSMENT.map((q) => [q.id, q.answers[0].label]));
-  assert.ok(ONBOARDING.signUpLine!(answers).includes(LEVELS[0].title));
-  assert.ok(ONBOARDING.signUpLine!({}).includes(LEVELS[0].title));
+test('sign-up with answers waiting says the plan is built once they’re in', () => {
+  assert.match(ONBOARDING.signUpLine!({}), /built from your answers/);
 });
 
 test('the end leads where the app says: a path, one worked out from the answers, or home', () => {
