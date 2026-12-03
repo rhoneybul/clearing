@@ -119,6 +119,12 @@ A closed scale, picked by name (`T`): `clock` (96, a timer), `statLarge` (64, th
 - **The app signs itself with the mark**: `Lockup` (the mark beside the name in the display face) heads the landing, sign-in and the dashboard's sidebar, and `Mark` stands alone where the name is already said; never the name typed alone where the lockup belongs, or a picture of the logo.
 - **Loading anywhere else** is the mark throbbing (`LogoLoader`; a whole page, `PageLoader`), never a spinner; a button keeps its own small spinner while it's busy.
 
+
+Clearing's mark (Dec 2026) is an arch with the sun rising on its threshold: a doorway onto the years ahead, the arch the owner's approved prototype carried.
+Chosen in the logo round (docs/design/logo-2026-12-03/: four concepts, judged at 29, 58, 180 and 1024 px and as a 32 px favicon on light and dark).
+One path on the 1024 grid, legs and arch 144 thick, the sun's radius 112; `BOX` 624 square, centred across, with 16 more at the foot so it sits a touch high.
+White on the ground `#0B0F10` (`C.bg`) in the icons and the splash, at 60 % of the app icon.
+
 ## Owner dashboard (dark)
 
 - Dark graphite (`A` in `src/lib/theme.ts`, Nov 2026), so it never gets mistaken for the member app, built from the member app's colours: its ink `#111113` is the canvas, cards step up to `#1C1C20` and `#26262B`, the sidebar sits below at `#0B0B0D`, hairlines are `#34343B`, and its canvas `#F2F2F6` is the text (`#C9CCD1` and `#9C9CA6` quieter). No green, no tint in the greys.

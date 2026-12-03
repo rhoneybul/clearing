@@ -6,7 +6,7 @@
  * image is edited by hand. Naz's logo (app/src/logo.js) and Strawberry
  * Fields' (app/src/lib/logo.ts) are built the same way.
  *
- * What ships is a neutral placeholder, a ring around a dot. A new app replaces
+ * Clearing's mark is the arch below. A new app replaces
  * `MARK_PATH` (and `BOX`, if its grid differs) with its own mark: traced from
  * the owner's artwork, or the concept they picked in the logo round
  * (fohm-scaffold's app-design skill, reference/logo.md). One colour, filled,
@@ -17,17 +17,19 @@
 /** The grid the geometry is drawn on. */
 export const GRID = 1024;
 
-/** The placeholder: a ring (its outer and inner edge) and a dot in the middle. */
-const RING = { cx: 512, cy: 512, outer: 320, inner: 250, dot: 110 };
+/**
+ * Clearing's mark: an arch, a doorway onto the years ahead, with the sun
+ * rising on its threshold (the logo round, docs/design/logo-2026-12-03/; the
+ * arch the owner's approved prototype carried). Drawn on a 512 grid, doubled.
+ */
+/** The arch on the 1024 grid (the 512 drawing doubled): its outline, then the sun cut from the threshold. */
+const ARCH = 'M 224 864 V 544 A 288 288 0 0 1 800 544 V 864 H 656 V 544 A 144 144 0 0 0 368 544 V 864 Z M 400 864 A 112 112 0 0 1 624 864 Z';
 
-/** The mark's square: what a size means. The mark's edge touches all four sides. */
-export const BOX = { x: RING.cx - RING.outer, y: RING.cy - RING.outer, size: 2 * RING.outer };
+/** The mark's square: the arch is 576 wide and 608 tall (256 to 864); 16 more at its foot sits it a touch high, for the sun's weight there, and it's centred across. */
+export const BOX = { x: 512 - 312, y: 256, size: 624 };
 
-/** A whole circle as path data: two half arcs. */
-const circle = (cx: number, cy: number, r: number) => `M ${cx - r} ${cy} A ${r} ${r} 0 1 0 ${cx + r} ${cy} A ${r} ${r} 0 1 0 ${cx - r} ${cy} Z`;
-
-/** The whole mark as one path's data on the grid, filled with the even-odd rule. Replace it with your own. */
-export const MARK_PATH = [circle(RING.cx, RING.cy, RING.outer), circle(RING.cx, RING.cy, RING.inner), circle(RING.cx, RING.cy, RING.dot)].join(' ');
+/** The whole mark as one path's data on the grid, filled with the even-odd rule. */
+export const MARK_PATH = ARCH;
 
 /** How the path is filled: even-odd, so an outline inside another cuts a hole. */
 export const FILL_RULE = 'evenodd';

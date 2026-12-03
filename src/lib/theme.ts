@@ -39,9 +39,9 @@ export const C = {
   /** Primary text, and the ink pill's fill. */
   ink: '#F1F5F4',
   /** Secondary text. */
-  inkMid: '#B9C4C3',
+  inkMid: '#C4D0CF',
   /** Labels, captions, chevrons, placeholders. */
-  inkFaint: '#8E9C9B',
+  inkFaint: '#A9B7B6',
   /** On the ink pill (light), so dark. */
   onInk: '#0B0F10',
   onInkMid: '#3B4547',
@@ -57,7 +57,7 @@ export const C = {
   deep: '#0F3A36',
   danger: '#FF8A7A',
   /** Shortfall years and the 60% trap: a soft red. */
-  short: '#F2766B',
+  short: '#FF988D',
   shortSoft: '#3A1E1C',
   /** Behind a busy spinner, and the light shade at a photo hero's top. */
   scrim: 'rgba(11,15,16,0.55)',

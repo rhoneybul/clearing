@@ -8,7 +8,7 @@ import { Button, Card, Display, Note, Row, Rows, Screen, Section, Small } from '
 import { track } from '@/lib/analytics';
 import { WEB_ONLY_LINE, canModel } from '@/lib/canModel';
 import { adults, money, pct, shortMoney } from '@/lib/finance/plan';
-import { PROVIDERS, kindLabel } from '@/lib/finance/providers';
+import { PROVIDERS, potName } from '@/lib/finance/providers';
 import { cash, costOfInvesting, fiProgress, growthThisTaxYear, invested, lagging, netWorth, savingsRate, sourceLine, yearGrowth } from '@/lib/finance/wealth';
 import { useStore } from '@/lib/store';
 import { C, S } from '@/lib/theme';
@@ -58,7 +58,7 @@ export default function Wealth() {
                 <Row
                   key={pot.id}
                   icon={pot.kind === 'cash' ? 'credit-card' : pot.kind === 'isa' || pot.kind === 'lisa' ? 'shield' : 'briefcase'}
-                  title={`${pot.provider} ${kindLabel(pot.kind)}`}
+                  title={potName(pot)}
                   line={`${who}${money(pot.balance)}${g === null ? '' : `, ${g >= 0 ? '+' : ''}${pct(g, 1)} in a year`}${lag.has(pot.id) ? ', lagging' : ''}\n${sourceLine(pot, now)}`}
                   onPress={() => router.push(`/pot?id=${pot.id}`)}
                 />

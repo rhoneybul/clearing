@@ -1,17 +1,16 @@
 import { Redirect, router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { StatTile } from '@/components/board';
 import { PageLoader } from '@/components/logo-loader';
 import { Body, Button, Card, Display, Heading, IconButton, Note, Row, Rows, Screen, Section, Small, TextLink } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { WEB_ONLY_LINE, canModel } from '@/lib/canModel';
 import { move, runOrder, compareOrders, withOrder } from '@/lib/finance/drawdown';
 import { money, shortMoney } from '@/lib/finance/plan';
-import { kindLabel } from '@/lib/finance/providers';
+import { potName } from '@/lib/finance/providers';
 import { useStore } from '@/lib/store';
-import { C, S } from '@/lib/theme';
+import { C, S, T } from '@/lib/theme';
 import { usePlans } from '@/lib/usePlan';
 
 /** Drawdown order: which pot pays first in retirement, and what that order costs in tax over a lifetime against ISAs first and pensions first. */
@@ -36,11 +35,19 @@ export default function Drawdown() {
       <TextLink label="Home" icon="arrow-left" arrow={false} onPress={() => router.replace('/home')} />
       <Display>Drawdown order</Display>
       <Body>Which pot pays first once you stop work changes the tax you pay over a retirement. Here is yours against the two usual orders, in today’s money.</Body>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.sm }}>
-        <StatTile label="Your order" value={shortMoney(yours.lifetimeTax)} line={yours.lastsAll ? 'Lifetime tax' : 'Lifetime tax, runs short'} valueStyle={yours.lifetimeTax === best ? { color: C.accent } : undefined} />
-        <StatTile label="Pensions first" value={shortMoney(compared.pensionsFirst.lifetimeTax)} line={compared.pensionsFirst.lastsAll ? 'Lifetime tax' : 'Runs short'} />
-        <StatTile label="ISAs first" value={shortMoney(compared.isasFirst.lifetimeTax)} line={compared.isasFirst.lastsAll ? 'Lifetime tax' : 'Runs short'} />
-      </View>
+      <Card style={{ gap: S.md }}>
+        {[
+          { label: 'Your order', r: yours },
+          { label: 'Pensions first', r: compared.pensionsFirst },
+          { label: 'ISAs first', r: compared.isasFirst },
+        ].map(({ label, r }) => (
+          <View key={label} style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }} accessible accessibilityLabel={`${label}: ${money(r.lifetimeTax)} lifetime tax${r.lastsAll ? '' : ', runs short'}`}>
+            <Text style={T.lead}>{label}</Text>
+            <Text style={[T.statValue, { color: r.lifetimeTax === best ? C.accent : r.lastsAll ? C.ink : C.short }]}>{shortMoney(r.lifetimeTax)}</Text>
+          </View>
+        ))}
+        <Small>{yours.lifetimeTax === best ? `Lifetime tax. Yours costs least${[compared.pensionsFirst, compared.isasFirst].some((r) => r.lifetimeTax === best) ? ', level with the cheapest of the others' : ' of the three'}.` : `Lifetime tax. Yours costs ${shortMoney(yours.lifetimeTax - best)} more than the cheapest.`}</Small>
+      </Card>
       <Section title="The order" line={canModel ? 'Move a pot up to take from it sooner.' : undefined}>
         <Rows>
           {mine.map((id, i) => {
@@ -49,8 +56,7 @@ export default function Drawdown() {
             return (
               <Row
                 key={id}
-                icon="hash"
-                title={`${i + 1}. ${pot.provider} ${kindLabel(pot.kind)}`}
+                title={`${i + 1}. ${potName(pot)}`}
                 line={money(pot.balance)}
                 chevron={false}
                 right={

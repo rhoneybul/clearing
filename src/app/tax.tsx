@@ -101,8 +101,8 @@ export default function Tax() {
             <StatTile label="On the next £1" value={pct(result.marginalRate)} valueStyle={result.inTrap ? { color: C.short } : undefined} line={result.inTrap ? 'In the £100,000 trap' : undefined} />
           </View>
           {fix ? (
-            <Card style={{ gap: S.sm, borderLeftWidth: 3, borderLeftColor: C.short }}>
-              <Heading>You’re in the £100,000 trap</Heading>
+            <Card style={{ gap: S.sm }}>
+              <Heading style={{ color: C.short }}>You’re in the £100,000 trap</Heading>
               <Body>{`Between £100,000 and £${RULES.additionalFrom.toLocaleString('en-GB')} the personal allowance goes, so each extra pound costs ${pct(result.marginalRate)}. Salary sacrifice of ${money(fix.sacrifice)} into your pension would bring you out and save about ${money(fix.saves)} in tax and National Insurance this year.`}</Body>
               <Small>Ask your employer whether they offer it. It also keeps tax-free childcare, which stops at £100,000.</Small>
             </Card>
